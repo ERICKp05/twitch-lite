@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <style>
     :root {
+      color-scheme: dark;
       --bg: #09090b;
       --card: #141417;
       --surface: #1f1f24;
@@ -131,7 +132,8 @@
 
     .pill-btn:active,
     .circle-btn:active,
-    .stream-item:active {
+    .stream-item:active,
+    .game-card:active {
       opacity: 0.78;
     }
 
@@ -267,16 +269,18 @@
       height: 100%;
       border: 0;
       display: block;
+      background: #000000;
     }
 
-    /* Info del juego / stream */
+    /* Info del juego / stream (plegable) */
     .game-card {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
+      gap: 10px;
+      padding: 9px 11px;
       flex-shrink: 0;
       border-radius: 16px;
+      cursor: pointer;
     }
 
     .game-art {
@@ -312,6 +316,47 @@
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+    }
+
+    .game-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .twitch-app-btn {
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+
+    .game-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .game-card.collapsed {
+      padding: 7px 11px;
+      gap: 8px;
+    }
+
+    .game-card.collapsed .game-art {
+      width: 24px;
+      height: 32px;
+      border-radius: 5px;
+    }
+
+    .game-card.collapsed .stream-title {
+      display: none;
+    }
+
+    .game-card.collapsed .game-chevron svg {
+      transform: rotate(180deg);
     }
 
     /* Sala de chat */
@@ -417,6 +462,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       padding: 10px 14px;
       flex-shrink: 0;
     }
@@ -425,6 +471,13 @@
       font-size: 17px;
       font-weight: 700;
       letter-spacing: -0.2px;
+    }
+
+    .section-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .search-bar {
@@ -467,6 +520,9 @@
       padding: 8px;
       border-radius: 16px;
       cursor: pointer;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 92px;
+      contain: layout style paint;
     }
 
     .stream-thumb {
@@ -537,30 +593,55 @@
     }
 
     /* Favoritos / historial compactos */
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
     .fav-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       padding: 12px 14px;
       border-radius: 14px;
       cursor: pointer;
     }
 
+    .fav-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .fav-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
     .fav-name {
       font-size: 14px;
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-viewers {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      flex-shrink: 0;
     }
 
     .fav-sub {
       font-size: 11px;
       color: var(--muted);
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-sub.live-game {
+      color: #b78cff;
+      font-weight: 600;
     }
 
     /* ===== PERFIL ===== */
@@ -680,6 +761,17 @@
       background: #ffffff;
     }
 
+    .sleep-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .sleep-pills .pill-btn {
+      flex: 1;
+      text-align: center;
+      padding: 8px 6px;
+    }
+
     .status-toast {
       font-size: 12px;
       color: #4ade80;
@@ -789,15 +881,21 @@
 
         <!-- Reproductor 16:9 -->
         <div class="video-card">
-          <iframe id="player-iframe" allow="autoplay; fullscreen" allowfullscreen playsinline></iframe>
+          <iframe id="player-iframe" src="about:blank" allow="autoplay; fullscreen" allowfullscreen playsinline></iframe>
         </div>
 
-        <!-- Tarjeta de categoría / título -->
-        <div class="card game-card">
-          <img id="game-art" class="game-art" alt="Categoría">
+        <!-- Tarjeta de categoría / título (plegable + enlace a app oficial) -->
+        <div id="game-card" class="card game-card" role="button" tabindex="0" aria-expanded="true" aria-label="Contraer o expandir detalles del directo">
+          <img id="game-art" class="game-art" alt="Categoría" decoding="async">
           <div class="game-text">
             <div id="detail-game" class="game-name">Twitch</div>
             <div id="detail-title" class="stream-title">Toca un canal para ver su directo.</div>
+          </div>
+          <div class="game-actions">
+            <button id="open-twitch-btn" type="button" class="pill-btn twitch-app-btn" aria-label="Abrir en la app de Twitch">Twitch ↗</button>
+            <span class="game-chevron" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+            </span>
           </div>
         </div>
 
@@ -808,7 +906,7 @@
             <button id="toggle-chat-btn" class="chat-toggle-btn">Ocultar</button>
           </div>
           <div class="chat-body">
-            <iframe id="chat-iframe"></iframe>
+            <iframe id="chat-iframe" src="about:blank"></iframe>
             <div id="chat-off-state" class="chat-off-state">
               <span>Chat pausado para liberar RAM y batería.</span>
               <button id="load-chat-btn" class="pill-btn primary">Cargar chat</button>
@@ -866,7 +964,12 @@
     <section id="view-activity" class="view">
       <div class="card section-header">
         <h1>Actividad</h1>
-        <button id="clear-history-btn" class="pill-btn">Limpiar historial</button>
+        <div class="section-actions">
+          <button id="refresh-activity-btn" class="circle-btn" aria-label="Actualizar favoritos en vivo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+          <button id="clear-history-btn" class="pill-btn">Limpiar historial</button>
+        </div>
       </div>
 
       <div id="activity-list" class="scroll-list"></div>
@@ -881,7 +984,7 @@
       <div class="scroll-list">
         <div class="card profile-card">
           <div class="profile-top">
-            <img id="profile-avatar" class="profile-avatar" alt="Perfil" src="icon-192.png">
+            <img id="profile-avatar" class="profile-avatar" alt="Perfil" src="icon-192.png" decoding="async">
             <div class="profile-meta">
               <div id="profile-name" class="profile-name">Sin sesión</div>
               <div id="profile-sub" class="profile-sub">Conecta tu cuenta de Twitch</div>
@@ -908,6 +1011,19 @@
               <div class="switch-desc">Desactívalo para ahorrar RAM y batería</div>
             </div>
             <button id="auto-chat-switch" class="switch-btn on" role="switch" aria-checked="true" aria-label="Cargar chat automáticamente"></button>
+          </div>
+        </div>
+
+        <div class="card profile-card">
+          <div>
+            <div class="switch-title">Temporizador de apagado</div>
+            <div id="sleep-status" class="switch-desc">Detiene el directo y libera RAM al finalizar</div>
+          </div>
+          <div id="sleep-pills" class="sleep-pills" role="group" aria-label="Temporizador de apagado">
+            <button type="button" class="pill-btn primary" data-min="0">Off</button>
+            <button type="button" class="pill-btn" data-min="15">15 min</button>
+            <button type="button" class="pill-btn" data-min="30">30 min</button>
+            <button type="button" class="pill-btn" data-min="60">60 min</button>
           </div>
         </div>
 
@@ -950,6 +1066,7 @@
     const DEFAULT_CLIENT_ID = 'zzqr19b04bxlnlalneemhldxylpvtn';
     const REDIRECT_URI = (window.location.origin + window.location.pathname).replace(/index\.html$/, '');
     const PARENT_HOST = window.location.hostname || 'localhost';
+    const BLANK_URL = 'about:blank';
     const FALLBACK_ART = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 58"><rect width="44" height="58" fill="#1f1f24"/><path d="M15 16h14v16l-5 5h-4l-4 4v-4h-1z" fill="none" stroke="#9146ff" stroke-width="2"/></svg>'
     );
@@ -957,6 +1074,7 @@
     let clientId = localStorage.getItem('tw_client_id') || DEFAULT_CLIENT_ID;
     let accessToken = localStorage.getItem('tw_token') || null;
     let autoChat = localStorage.getItem('tw_auto_chat') !== 'false';
+    let gameCardCollapsed = localStorage.getItem('tw_game_collapsed') === 'true';
     let favorites = JSON.parse(localStorage.getItem('tw_favorites') || '[]');
     let historyList = JSON.parse(localStorage.getItem('tw_history') || '[]');
     let lastChannel = localStorage.getItem('tw_last_channel') || '';
@@ -969,6 +1087,16 @@
     let previousTab = 'following';
     let activeTab = 'following';
     let exploreLoaded = false;
+    let checkingFavs = false;
+
+    let sleepTimer = null;
+    let sleepEndsAt = null;
+    let sleepMinutes = 0;
+    let pausedBySleep = false;
+
+    const userDetailsCache = new Map();
+    const gameArtCache = new Map();
+    const liveFavoritesMap = new Map();
 
     const navBtns = document.querySelectorAll('.nav-btn');
     const views = {
@@ -990,9 +1118,11 @@
     const activeMeta = document.getElementById('active-meta');
     const verifiedBadge = document.getElementById('verified-badge');
     const playerIframe = document.getElementById('player-iframe');
+    const gameCard = document.getElementById('game-card');
     const gameArt = document.getElementById('game-art');
     const detailGame = document.getElementById('detail-game');
     const detailTitle = document.getElementById('detail-title');
+    const openTwitchBtn = document.getElementById('open-twitch-btn');
     const chatHeaderTitle = document.getElementById('chat-header-title');
     const toggleChatBtn = document.getElementById('toggle-chat-btn');
     const chatIframe = document.getElementById('chat-iframe');
@@ -1014,6 +1144,8 @@
     const saveClientBtn = document.getElementById('save-client-btn');
     const configMsg = document.getElementById('config-msg');
     const autoChatSwitch = document.getElementById('auto-chat-switch');
+    const sleepStatus = document.getElementById('sleep-status');
+    const sleepBtns = document.querySelectorAll('#sleep-pills .pill-btn');
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({
@@ -1031,9 +1163,7 @@
       const diff = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
       const h = Math.floor(diff / 3600);
       const m = Math.floor((diff % 3600) / 60);
-      const s = diff % 60;
-      const pad = x => String(x).padStart(2, '0');
-      return `${h}:${pad(m)}:${pad(s)}`;
+      return `${h}:${String(m).padStart(2, '0')}`;
     }
 
     function showToast(el, text, isError) {
@@ -1045,6 +1175,26 @@
     function saveLocal() {
       localStorage.setItem('tw_favorites', JSON.stringify(favorites));
       localStorage.setItem('tw_history', JSON.stringify(historyList));
+    }
+
+    function isIframeBlank(iframe) {
+      const src = iframe.getAttribute('src');
+      return !src || src === BLANK_URL;
+    }
+
+    function stopUptimeTimer() {
+      if (uptimeTimer) {
+        clearInterval(uptimeTimer);
+        uptimeTimer = null;
+      }
+    }
+
+    function startUptimeTimer() {
+      stopUptimeTimer();
+      if (!document.hidden && activeTab === 'player' && !pausedBySleep && currentStreamMeta.startedAt) {
+        updateMetaLine();
+        uptimeTimer = setInterval(updateMetaLine, 60000);
+      }
     }
 
     async function runRefresh(btn, task) {
@@ -1061,6 +1211,69 @@
         btn.disabled = false;
       }
     }
+
+    // ===== TEMPORIZADOR DE APAGADO =====
+    function renderSleepUI() {
+      sleepBtns.forEach(btn => {
+        btn.classList.toggle('primary', Number(btn.dataset.min) === sleepMinutes);
+      });
+      if (sleepEndsAt && sleepMinutes > 0) {
+        const end = new Date(sleepEndsAt);
+        const hh = String(end.getHours()).padStart(2, '0');
+        const mm = String(end.getMinutes()).padStart(2, '0');
+        sleepStatus.textContent = `Activo: se apagará a las ${hh}:${mm}`;
+      } else {
+        sleepStatus.textContent = 'Detiene el directo y libera RAM al finalizar';
+      }
+    }
+
+    function setSleepTimer(minutes) {
+      if (sleepTimer) {
+        clearTimeout(sleepTimer);
+        sleepTimer = null;
+      }
+      sleepMinutes = minutes;
+      if (minutes > 0) {
+        const ms = minutes * 60000;
+        sleepEndsAt = Date.now() + ms;
+        sleepTimer = setTimeout(triggerSleepShutdown, ms);
+      } else {
+        sleepEndsAt = null;
+      }
+      renderSleepUI();
+    }
+
+    function triggerSleepShutdown() {
+      if (sleepTimer) {
+        clearTimeout(sleepTimer);
+        sleepTimer = null;
+      }
+      sleepMinutes = 0;
+      sleepEndsAt = null;
+      pausedBySleep = true;
+      renderSleepUI();
+      unloadPlayerMedia();
+      setChatState(false);
+      if (currentChannel) {
+        activeMeta.textContent = 'Pausado por temporizador';
+      }
+    }
+
+    sleepBtns.forEach(btn => {
+      btn.addEventListener('click', () => setSleepTimer(Number(btn.dataset.min)));
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopUptimeTimer();
+      } else {
+        if (sleepEndsAt && Date.now() >= sleepEndsAt) {
+          triggerSleepShutdown();
+        } else {
+          startUptimeTimer();
+        }
+      }
+    });
 
     // ===== NAVEGACIÓN =====
     function switchTab(tab) {
@@ -1091,30 +1304,33 @@
         } else {
           playerContent.style.display = 'flex';
           playerEmpty.style.display = 'none';
-          if (!playerIframe.getAttribute('src')) {
-            playerIframe.src = `https://player.twitch.tv/?channel=${encodeURIComponent(currentChannel)}&parent=${encodeURIComponent(PARENT_HOST)}&autoplay=true&playsinline=true`;
-          }
-          if (autoChat && !chatLoaded) {
-            setChatState(true);
-          }
-          if (currentStreamMeta.startedAt && !uptimeTimer) {
-            updateMetaLine();
-            uptimeTimer = setInterval(updateMetaLine, 1000);
+          if (!pausedBySleep) {
+            if (isIframeBlank(playerIframe)) {
+              playerIframe.src = `https://player.twitch.tv/?channel=${encodeURIComponent(currentChannel)}&parent=${encodeURIComponent(PARENT_HOST)}&autoplay=true&playsinline=true`;
+            }
+            if (autoChat && !chatLoaded) {
+              setChatState(true);
+            } else if (!autoChat && !chatLoaded) {
+              setChatState(false);
+            }
+            startUptimeTimer();
           }
         }
       } else if (tab === 'explore' && accessToken && !exploreLoaded) {
         loadExploreStreams();
       } else if (tab === 'activity') {
         renderActivity();
+        if (accessToken && favorites.length) {
+          loadFavoritesLiveStatus();
+        }
       }
     }
 
     function unloadPlayerMedia() {
-      playerIframe.removeAttribute('src');
-      chatIframe.removeAttribute('src');
+      playerIframe.src = BLANK_URL;
+      chatIframe.src = BLANK_URL;
       chatLoaded = false;
-      clearInterval(uptimeTimer);
-      uptimeTimer = null;
+      stopUptimeTimer();
     }
 
     navBtns.forEach(btn => {
@@ -1184,6 +1400,9 @@
         accessToken = null;
         currentUser = null;
         exploreLoaded = false;
+        userDetailsCache.clear();
+        gameArtCache.clear();
+        liveFavoritesMap.clear();
         localStorage.removeItem('tw_token');
         updateAuthUI();
         followingList.innerHTML = `<div class="card empty-msg"><span>Sesión cerrada.</span><button class="pill-btn primary" onclick="startLogin()">Iniciar sesión</button></div>`;
@@ -1206,6 +1425,8 @@
       if (res.status === 401) {
         accessToken = null;
         currentUser = null;
+        exploreLoaded = false;
+        liveFavoritesMap.clear();
         localStorage.removeItem('tw_token');
         updateAuthUI();
         throw new Error('Sesión expirada');
@@ -1219,9 +1440,11 @@
       if (!accessToken) return;
       followingList.innerHTML = '<div class="card empty-msg">Cargando canales en directo...</div>';
       try {
-        const userData = await twitchGet('https://api.twitch.tv/helix/users');
-        currentUser = userData.data[0];
-        updateAuthUI();
+        if (!currentUser) {
+          const userData = await twitchGet('https://api.twitch.tv/helix/users');
+          currentUser = userData.data[0];
+          updateAuthUI();
+        }
 
         const streamsData = await twitchGet(`https://api.twitch.tv/helix/streams/followed?user_id=${currentUser.id}&first=50`);
         renderStreamList(followingList, streamsData.data || [], 'Ninguno de tus canales seguidos está en directo ahora.');
@@ -1252,18 +1475,40 @@
       }
     }
 
+    async function loadFavoritesLiveStatus() {
+      if (!accessToken || !favorites.length || checkingFavs) return;
+      checkingFavs = true;
+      try {
+        const query = favorites
+          .slice(0, 100)
+          .map(f => 'user_login=' + encodeURIComponent(f.login.toLowerCase()))
+          .join('&');
+        const data = await twitchGet(`https://api.twitch.tv/helix/streams?${query}`);
+        liveFavoritesMap.clear();
+        (data.data || []).forEach(s => {
+          liveFavoritesMap.set(s.user_login.toLowerCase(), s);
+        });
+        if (activeTab === 'activity') {
+          renderActivity();
+        }
+      } catch (_) {
+      } finally {
+        checkingFavs = false;
+      }
+    }
+
     function renderStreamList(container, streams, emptyText) {
       if (!streams.length) {
         container.innerHTML = `<div class="card empty-msg">${escapeHtml(emptyText)}</div>`;
         return;
       }
-      container.innerHTML = '';
+      const frag = document.createDocumentFragment();
       streams.forEach(s => {
         const item = document.createElement('div');
         item.className = 'card stream-item';
         const thumb = (s.thumbnail_url || '').replace('{width}', '320').replace('{height}', '180');
         item.innerHTML = `
-          <img class="stream-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(s.user_name)}" loading="lazy">
+          <img class="stream-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(s.user_name)}" loading="lazy" decoding="async">
           <div class="stream-info">
             <div class="stream-user-row">
               <span class="live-dot"></span>
@@ -1275,11 +1520,55 @@
           </div>
         `;
         item.addEventListener('click', () => openStream(s));
-        container.appendChild(item);
+        frag.appendChild(item);
       });
+      container.innerHTML = '';
+      container.appendChild(frag);
     }
 
     // ===== REPRODUCTOR =====
+    function renderGameCardState() {
+      gameCard.classList.toggle('collapsed', gameCardCollapsed);
+      gameCard.setAttribute('aria-expanded', String(!gameCardCollapsed));
+    }
+
+    function toggleGameCard() {
+      gameCardCollapsed = !gameCardCollapsed;
+      localStorage.setItem('tw_game_collapsed', String(gameCardCollapsed));
+      renderGameCardState();
+    }
+
+    gameCard.addEventListener('click', toggleGameCard);
+    gameCard.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleGameCard();
+      }
+    });
+
+    openTwitchBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!currentChannel) return;
+      const ch = encodeURIComponent(currentChannel);
+      const appUrl = `twitch://stream/${ch}`;
+      const webUrl = `https://www.twitch.tv/${ch}`;
+      const start = Date.now();
+      let leftPage = false;
+
+      const cancel = () => { leftPage = true; };
+      document.addEventListener('visibilitychange', cancel, { once: true });
+      window.addEventListener('pagehide', cancel, { once: true });
+
+      window.location.href = appUrl;
+      setTimeout(() => {
+        document.removeEventListener('visibilitychange', cancel);
+        window.removeEventListener('pagehide', cancel);
+        if (!leftPage && !document.hidden && Date.now() - start < 2400) {
+          window.open(webUrl, '_blank', 'noopener,noreferrer');
+        }
+      }, 1500);
+    });
+
     function updateMetaLine() {
       const parts = [];
       if (currentStreamMeta.viewers !== null && currentStreamMeta.viewers !== undefined) {
@@ -1302,13 +1591,13 @@
       if (show && currentChannel) {
         chatOffState.classList.remove('show');
         chatIframe.style.display = 'block';
-        if (!chatLoaded) {
+        if (!chatLoaded || isIframeBlank(chatIframe)) {
           chatIframe.src = `https://www.twitch.tv/embed/${encodeURIComponent(currentChannel)}/chat?darkpopout&parent=${encodeURIComponent(PARENT_HOST)}`;
           chatLoaded = true;
         }
         toggleChatBtn.textContent = 'Ocultar';
       } else {
-        chatIframe.removeAttribute('src');
+        chatIframe.src = BLANK_URL;
         chatIframe.style.display = 'none';
         chatLoaded = false;
         chatOffState.classList.add('show');
@@ -1317,22 +1606,44 @@
     }
 
     async function enrichStreamDetails(login, gameId) {
-      if (!accessToken) return;
-      try {
-        const uData = await twitchGet(`https://api.twitch.tv/helix/users?login=${encodeURIComponent(login)}`);
-        const u = uData.data && uData.data[0];
-        if (currentChannel === login && u) {
-          verifiedBadge.classList.toggle('show', u.broadcaster_type === 'partner');
-          if (u.display_name) activeName.textContent = u.display_name;
-        }
-      } catch (_) {}
+      if (!login) return;
 
-      if (gameId) {
+      const cachedUser = userDetailsCache.get(login);
+      if (cachedUser) {
+        if (currentChannel === login) {
+          verifiedBadge.classList.toggle('show', cachedUser.isPartner);
+          if (cachedUser.displayName) activeName.textContent = cachedUser.displayName;
+        }
+      } else if (accessToken) {
+        try {
+          const uData = await twitchGet(`https://api.twitch.tv/helix/users?login=${encodeURIComponent(login)}`);
+          const u = uData.data && uData.data[0];
+          if (u) {
+            const entry = {
+              displayName: u.display_name || login,
+              isPartner: u.broadcaster_type === 'partner'
+            };
+            userDetailsCache.set(login, entry);
+            if (currentChannel === login) {
+              verifiedBadge.classList.toggle('show', entry.isPartner);
+              activeName.textContent = entry.displayName;
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (!gameId) return;
+      const cachedArt = gameArtCache.get(gameId);
+      if (cachedArt) {
+        if (currentChannel === login) gameArt.src = cachedArt;
+      } else if (accessToken) {
         try {
           const gData = await twitchGet(`https://api.twitch.tv/helix/games?id=${encodeURIComponent(gameId)}`);
           const g = gData.data && gData.data[0];
-          if (currentChannel === login && g && g.box_art_url) {
-            gameArt.src = g.box_art_url.replace('{width}', '144').replace('{height}', '192');
+          if (g && g.box_art_url) {
+            const url = g.box_art_url.replace('{width}', '144').replace('{height}', '192');
+            gameArtCache.set(gameId, url);
+            if (currentChannel === login) gameArt.src = url;
           }
         } catch (_) {}
       }
@@ -1341,10 +1652,14 @@
     async function reloadCurrentStream() {
       const channel = currentChannel;
       if (!channel) return;
-      playerIframe.removeAttribute('src');
+      pausedBySleep = false;
+      playerIframe.src = BLANK_URL;
       await new Promise(r => setTimeout(r, 120));
       if (currentChannel !== channel || activeTab !== 'player') return;
       playerIframe.src = `https://player.twitch.tv/?channel=${encodeURIComponent(channel)}&parent=${encodeURIComponent(PARENT_HOST)}&autoplay=true&playsinline=true`;
+      if (autoChat && !chatLoaded) {
+        setChatState(true);
+      }
 
       if (accessToken) {
         try {
@@ -1356,27 +1671,25 @@
               viewers: s.viewer_count !== undefined ? s.viewer_count : null,
               startedAt: s.started_at || null
             };
-            updateMetaLine();
-            clearInterval(uptimeTimer);
-            if (currentStreamMeta.startedAt) {
-              uptimeTimer = setInterval(updateMetaLine, 1000);
-            }
+            startUptimeTimer();
             detailGame.textContent = s.game_name || 'Twitch';
             detailTitle.textContent = s.title || `Viendo el canal de ${activeName.textContent}`;
             enrichStreamDetails(channel, s.game_id);
           } else {
             currentStreamMeta = { viewers: null, startedAt: null };
-            clearInterval(uptimeTimer);
-            uptimeTimer = null;
+            stopUptimeTimer();
             activeMeta.textContent = 'Desconectado';
           }
         } catch (_) {}
+      } else {
+        updateMetaLine();
       }
     }
 
     function openStream(s) {
       const login = (s.user_login || '').toLowerCase().trim();
       if (!login) return;
+      pausedBySleep = false;
       currentChannel = login;
       lastChannel = login;
       localStorage.setItem('tw_last_channel', login);
@@ -1389,10 +1702,6 @@
         startedAt: s.started_at || null
       };
       updateMetaLine();
-      clearInterval(uptimeTimer);
-      if (currentStreamMeta.startedAt) {
-        uptimeTimer = setInterval(updateMetaLine, 1000);
-      }
 
       detailGame.textContent = s.game_name || 'Twitch';
       detailTitle.textContent = s.title || `Viendo el canal de ${displayName}`;
@@ -1411,6 +1720,7 @@
       playerContent.style.display = 'flex';
       playerEmpty.style.display = 'none';
       switchTab('player');
+      startUptimeTimer();
 
       enrichStreamDetails(login, s.game_id);
     }
@@ -1420,6 +1730,7 @@
       const idx = favorites.findIndex(f => f.login === currentChannel);
       if (idx >= 0) {
         favorites.splice(idx, 1);
+        liveFavoritesMap.delete(currentChannel);
       } else {
         favorites.unshift({ login: currentChannel, name: activeName.textContent || currentChannel });
       }
@@ -1428,11 +1739,11 @@
     });
 
     giftBtn.addEventListener('click', () => {
-      if (currentChannel) window.open(`https://www.twitch.tv/subs/${encodeURIComponent(currentChannel)}`, '_blank', 'noopener');
+      if (currentChannel) window.open(`https://www.twitch.tv/subs/${encodeURIComponent(currentChannel)}`, '_blank', 'noopener,noreferrer');
     });
 
     subBtn.addEventListener('click', () => {
-      if (currentChannel) window.open(`https://www.twitch.tv/subs/${encodeURIComponent(currentChannel)}`, '_blank', 'noopener');
+      if (currentChannel) window.open(`https://www.twitch.tv/subs/${encodeURIComponent(currentChannel)}`, '_blank', 'noopener,noreferrer');
     });
 
     toggleChatBtn.addEventListener('click', () => setChatState(!chatLoaded));
@@ -1449,59 +1760,85 @@
 
     // ===== ACTIVIDAD =====
     function renderActivity() {
-      activityList.innerHTML = '';
+      const frag = document.createDocumentFragment();
 
       const favLabel = document.createElement('div');
       favLabel.className = 'group-label';
       favLabel.textContent = 'Favoritos guardados';
-      activityList.appendChild(favLabel);
+      frag.appendChild(favLabel);
 
       if (!favorites.length) {
         const empty = document.createElement('div');
         empty.className = 'card empty-msg';
         empty.textContent = 'Toca la estrella ☆ dentro de cualquier canal para guardarlo aquí.';
-        activityList.appendChild(empty);
+        frag.appendChild(empty);
       } else {
-        favorites.forEach(f => {
+        const ordered = [...favorites].sort((a, b) => {
+          const aLive = liveFavoritesMap.has(a.login.toLowerCase()) ? 1 : 0;
+          const bLive = liveFavoritesMap.has(b.login.toLowerCase()) ? 1 : 0;
+          return bLive - aLive;
+        });
+
+        ordered.forEach(f => {
+          const live = liveFavoritesMap.get(f.login.toLowerCase());
           const row = document.createElement('div');
           row.className = 'card fav-item';
-          row.innerHTML = `
-            <div>
-              <div class="fav-name">${escapeHtml(f.name)}</div>
-              <div class="fav-sub">twitch.tv/${escapeHtml(f.login)}</div>
-            </div>
-            <span class="pill-btn">Ver</span>
-          `;
-          row.addEventListener('click', () => openStream({ user_login: f.login, user_name: f.name }));
-          activityList.appendChild(row);
+          if (live) {
+            row.innerHTML = `
+              <div class="fav-main">
+                <div class="fav-title-row">
+                  <span class="live-dot"></span>
+                  <span class="fav-name">${escapeHtml(live.user_name || f.name)}</span>
+                  <span class="fav-viewers">${escapeHtml(formatViewers(live.viewer_count))}</span>
+                </div>
+                <div class="fav-sub live-game">${escapeHtml(live.game_name || 'En directo')}</div>
+              </div>
+              <span class="pill-btn primary">En vivo</span>
+            `;
+          } else {
+            row.innerHTML = `
+              <div class="fav-main">
+                <div class="fav-title-row">
+                  <span class="fav-name">${escapeHtml(f.name)}</span>
+                </div>
+                <div class="fav-sub">twitch.tv/${escapeHtml(f.login)}</div>
+              </div>
+              <span class="pill-btn">Ver</span>
+            `;
+          }
+          row.addEventListener('click', () => openStream(live || { user_login: f.login, user_name: f.name }));
+          frag.appendChild(row);
         });
       }
 
       const histLabel = document.createElement('div');
       histLabel.className = 'group-label';
       histLabel.textContent = 'Vistos recientemente';
-      activityList.appendChild(histLabel);
+      frag.appendChild(histLabel);
 
       if (!historyList.length) {
         const empty = document.createElement('div');
         empty.className = 'card empty-msg';
         empty.textContent = 'Aún no has abierto ningún canal.';
-        activityList.appendChild(empty);
+        frag.appendChild(empty);
       } else {
         historyList.forEach(h => {
           const row = document.createElement('div');
           row.className = 'card fav-item';
           row.innerHTML = `
-            <div>
+            <div class="fav-main">
               <div class="fav-name">${escapeHtml(h.name)}</div>
               <div class="fav-sub">${escapeHtml(h.game || 'twitch.tv/' + h.login)}</div>
             </div>
             <span class="pill-btn">Abrir</span>
           `;
           row.addEventListener('click', () => openStream({ user_login: h.login, user_name: h.name, game_name: h.game }));
-          activityList.appendChild(row);
+          frag.appendChild(row);
         });
       }
+
+      activityList.innerHTML = '';
+      activityList.appendChild(frag);
     }
 
     document.getElementById('clear-history-btn').addEventListener('click', () => {
@@ -1545,12 +1882,17 @@
     document.getElementById('refresh-explore-btn').addEventListener('click', function () {
       runRefresh(this, loadExploreStreams);
     });
+    document.getElementById('refresh-activity-btn').addEventListener('click', function () {
+      runRefresh(this, loadFavoritesLiveStatus);
+    });
     document.getElementById('reload-app-btn').addEventListener('click', () => {
       window.location.reload();
     });
 
     // ===== ARRANQUE =====
+    renderGameCardState();
     renderAutoChatSwitch();
+    renderSleepUI();
     checkOAuthHash();
     updateAuthUI();
     if (accessToken) {
