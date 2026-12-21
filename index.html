@@ -26,18 +26,11 @@ header{height:48px;display:flex;align-items:center;gap:2px;padding:0 6px 0 12px;
 .pill{min-height:36px;padding:0 14px;border-radius:18px;background:var(--pu);font-weight:600}
 .pill.im{padding:0;width:36px;overflow:hidden;background:var(--b3)}
 .pill img,.av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-#car{display:flex;gap:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 12px 4px;flex:none}
-#car::-webkit-scrollbar{display:none}
-.ch{width:64px;flex:none;text-align:center;min-height:44px}
 .av{width:56px;height:56px;margin:0 auto 3px;padding:2px;border-radius:50%;background:linear-gradient(135deg,var(--pu),var(--rd));position:relative}
 .av>img,.av>.ph{border:2px solid var(--bg);background:var(--b3)}
 .av.off{background:var(--b3);opacity:.6}
 .ph{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px}
-.lv{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);background:var(--rd);font-size:7px;font-weight:700;font-style:normal;padding:1px 4px;border-radius:3px;white-space:nowrap;color:#fff}
-.ch b{display:block;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ch.cur b{color:var(--pu)}
 small{color:var(--mu);font-size:11px}
-.ch small{display:flex;justify-content:center;align-items:center;gap:3px;font-size:10px}
 u{width:7px;height:7px;border-radius:50%;background:var(--rd);display:inline-block;margin-right:3px}
 main{flex:1;min-height:0;display:flex;flex-direction:column}
 .view{display:none;flex:1;min-height:0;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -113,7 +106,6 @@ nav i{position:absolute;top:6px;left:calc(50% + 6px);width:8px;height:8px;border
 
 <main>
 <section class="view on" id="v-home">
- <div id="car"></div>
  <div id="empty">
   <h2>¿Qué quieres ver?</h2>
   <p class="mu">Escribe el nombre de un canal o toca uno de arriba. Funciona sin iniciar sesión.</p>
@@ -212,9 +204,6 @@ async function boot(){if(tok&&CLIENT_ID)try{me=(await api('users'))[0];av[me.log
 // --- Dibujo
 function render(){
  $('#bL').className='pill'+(me?' im':'');$('#bL').innerHTML=me?avh(me.login):'Iniciar sesión';
- const L=live.map(s=>({...s,on:1})),rest=favs.filter(f=>!live.some(s=>s.login==f)).map(f=>({login:f,name:f}));
- const it=[...L,...rest];
- $('#car').innerHTML=it.length?it.map(s=>`<button class="ch${cur&&cur.login==s.login?' cur':''}" data-l="${esc(s.login)}"><div class="av${s.on?'':' off'}">${avh(s.login)}${s.on?'<i class="lv">EN DIRECTO</i>':''}</div><b>${esc(s.name)}</b>${s.on?`<small><u></u>${fmt(s.viewers)}</small>`:''}</button>`).join(''):'<p class="mu" style="font-size:12px">Toca la estrella en un canal para guardarlo aquí.</p>';
  $('#nd').hidden=$('#bd').hidden=!live.length;
  $('#v-follow').innerHTML=(live.length?`<div class="sec">En directo</div>`+live.map(card).join(''):`<p class="card">${tok?'Ninguno de tus canales está en directo ahora.':'Inicia sesión para ver los canales que sigues en Twitch.'}</p>`)
   +`<div class="sec">Favoritos guardados</div>`+(favs.length?favs.map(f=>`<div class="row"><button class="row" style="padding:0" data-l="${esc(f)}"><div class="av off" style="background:none;padding:0">${avh(f)}</div><b>${esc(f)}</b></button><button class="ib" data-rm="${esc(f)}" aria-label="Quitar">✕</button></div>`).join(''):'<p class="card">Aún no tienes favoritos.</p>')
@@ -254,7 +243,7 @@ async function explore(){const v=$('#v-explore');
  v.innerHTML='<p class="card">Cargando…</p>';
  try{v.innerHTML=`<div class="sec">Directos populares</div>`+(await api('streams?first=30')).map(mp).map(card).join('')}catch{v.innerHTML='<p class="card">No se pudo cargar. Intenta de nuevo.</p>'}}
 function go(t){tab=t;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id=='v-'+t));
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));$('#car').hidden=t!='home'&&false;if(t=='explore')explore()}
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t=='explore')explore()}
 const toggleFav=l=>{favs=favs.includes(l)?favs.filter(x=>x!=l):[l,...favs];LS.s('tw_fav',favs);enrich([l]).then(render);render()};
 
 // --- Búsqueda
