@@ -143,52 +143,80 @@
 
     .player-top-card {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 12px;
+      flex-direction: column;
+      gap: 7px;
+      padding: 8px 10px;
       flex-shrink: 0;
     }
 
-    .top-left {
+    .player-header-row {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .header-left-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       min-width: 0;
       flex: 1;
     }
 
-    .top-left-row {
+    .header-left-group .channel-title-row {
+      margin-left: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .header-right-group {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .player-top-card .circle-btn {
+      width: 32px;
+      height: 32px;
     }
 
     .channel-title-row {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       min-width: 0;
     }
 
     .channel-name {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       letter-spacing: -0.2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
     }
 
     .verified-icon {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
       display: none;
     }
 
     .verified-icon.show {
       display: inline-block;
+    }
+
+    .player-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
     }
 
     .channel-meta {
@@ -200,6 +228,9 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+      padding-left: 2px;
     }
 
     .live-dot {
@@ -211,23 +242,13 @@
       display: inline-block;
     }
 
-    .top-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
+    .sub-pill {
+      padding: 7px 12px;
+    }
+
+    .gift-pill {
+      padding: 6px 12px;
       flex-shrink: 0;
-    }
-
-    .top-right-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .top-right .sub-pill {
-      min-width: 118px;
-      text-align: center;
     }
 
     /* Video 16:9 */
@@ -731,18 +752,16 @@
     <!-- ===== VISTA 1: INICIO / REPRODUCTOR ===== -->
     <section id="view-player" class="view">
       <div id="player-content" style="display:none; flex-direction:column; flex:1; min-height:0; gap:8px;">
-        <!-- Tarjeta superior del streamer -->
+        <!-- Tarjeta superior del streamer (compacta en 2 filas) -->
         <div class="card player-top-card">
-          <div class="top-left">
-            <div class="top-left-row">
+          <div class="player-header-row">
+            <div class="header-left-group">
               <button id="back-btn" class="circle-btn" aria-label="Volver">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
               </button>
               <button id="refresh-player-btn" class="circle-btn" aria-label="Actualizar directo">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
               </button>
-            </div>
-            <div>
               <div class="channel-title-row">
                 <span id="active-name" class="channel-name">Canal</span>
                 <svg id="verified-badge" class="verified-icon" viewBox="0 0 24 24" aria-label="Verificado">
@@ -750,21 +769,21 @@
                   <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.4 2.4 4.8-5"/>
                 </svg>
               </div>
-              <div class="channel-meta">
-                <span class="live-dot"></span>
-                <span id="active-meta">En directo</span>
-              </div>
+            </div>
+            <div class="header-right-group">
+              <button id="fav-btn" class="circle-btn" aria-label="Favorito">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </button>
+              <button id="sub-btn" class="pill-btn primary sub-pill">Suscribirse</button>
             </div>
           </div>
 
-          <div class="top-right">
-            <div class="top-right-row">
-              <button id="fav-btn" class="circle-btn" aria-label="Favorito">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              </button>
-              <button id="gift-btn" class="pill-btn">Regalar una sub</button>
+          <div class="player-meta-row">
+            <div class="channel-meta">
+              <span class="live-dot"></span>
+              <span id="active-meta">En directo</span>
             </div>
-            <button id="sub-btn" class="pill-btn primary sub-pill">Suscribirse</button>
+            <button id="gift-btn" class="pill-btn gift-pill">Regalar una sub</button>
           </div>
         </div>
 
