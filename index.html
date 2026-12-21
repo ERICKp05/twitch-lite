@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<title>Twitch Lite</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0e0e10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Twitch Lite">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0e0e10;--b2:#18181b;--b3:#26262c;--tx:#efeff1;--mu:#adadb8;--pu:#9146ff;--rd:#eb0400;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--tx);font:14px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;padding-top:var(--st)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.f{fill:currentColor;stroke:none}
+[hidden]{display:none!important}
+header{height:48px;display:flex;align-items:center;gap:2px;padding:0 6px 0 12px;background:var(--b2);flex:none}
+.logo{color:var(--pu);width:28px;height:28px}.sp{flex:1}
+.ib{min-width:44px;height:44px;display:grid;place-items:center;position:relative}
+.dot{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--rd)}
+.pill{min-height:36px;padding:0 14px;border-radius:18px;background:var(--pu);font-weight:600}
+.pill.im{padding:0;width:36px;overflow:hidden;background:var(--b3)}
+.pill img,.av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#car{display:flex;gap:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 12px 4px;flex:none}
+#car::-webkit-scrollbar{display:none}
+.ch{width:64px;flex:none;text-align:center;min-height:44px}
+.av{width:56px;height:56px;margin:0 auto 3px;padding:2px;border-radius:50%;background:linear-gradient(135deg,var(--pu),var(--rd));position:relative}
+.av>img,.av>.ph{border:2px solid var(--bg);background:var(--b3)}
+.av.off{background:var(--b3);opacity:.6}
+.ph{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px}
+.lv{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);background:var(--rd);font-size:7px;font-weight:700;font-style:normal;padding:1px 4px;border-radius:3px;white-space:nowrap;color:#fff}
+.ch b{display:block;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch.cur b{color:var(--pu)}
+small{color:var(--mu);font-size:11px}
+.ch small{display:flex;justify-content:center;align-items:center;gap:3px;font-size:10px}
+u{width:7px;height:7px;border-radius:50%;background:var(--rd);display:inline-block;margin-right:3px}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.view{display:none;flex:1;min-height:0;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.view.on{display:flex}
+#v-home{overflow:hidden}
+#watch{flex:1;min-height:0;display:flex;flex-direction:column}
+.pad{padding:12px}.mu{color:var(--mu)}
+#sh{display:flex;align-items:center;gap:8px;padding:2px 6px;min-height:46px;flex:none}
+#sav{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none}
+#sh .nm{flex:1;min-width:0}
+#sn{font-weight:700;display:flex;align-items:center;gap:4px}
+#sn s{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;background:var(--pu);font-size:9px;text-decoration:none}
+#sub{display:flex;align-items:center;color:var(--mu);font-size:12px}
+.fol{min-height:36px;padding:0 14px;border-radius:18px;background:var(--b3);font-weight:600}
+.fol.on{background:var(--pu)}
+#star.on svg{fill:#ffcc00;stroke:#ffcc00}
+.pl{aspect-ratio:16/9;width:100%;background:#000;flex:none}
+iframe{width:100%;height:100%;border:0;display:block}
+.inf{display:flex;gap:10px;align-items:center;padding:8px 12px 4px;flex:none}
+#cat{width:30px;height:40px;border-radius:4px;object-fit:cover;background:var(--b3)}
+#cname{color:var(--pu);font-weight:600;font-size:12px}
+#ttl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}
+.acts{display:flex;gap:6px;padding:4px 12px 8px;flex:none}
+.acts button{flex:1;min-height:40px;border-radius:8px;background:var(--b3);font-size:12px;font-weight:600}
+#cw{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--b3)}
+#chat{flex:1;min-height:0;background:var(--b2)}
+#chat .off{height:100%;display:grid;place-items:center;text-align:center;padding:12px;color:var(--mu)}
+#cb{display:flex;gap:8px;align-items:center;padding:4px 8px;background:var(--b2);border-top:1px solid var(--b3);flex:none}
+#cb .w{flex:1;min-height:44px;border-radius:8px;background:var(--b3);color:var(--mu);text-align:left;padding:0 12px}
+#empty{padding:20px 16px}
+#empty h2{font-size:18px;margin-bottom:6px}
+.in{width:100%;min-height:46px;padding:0 14px;margin:12px 0 8px;border-radius:10px;border:1px solid var(--b3);background:var(--b2);color:var(--tx);font:inherit;font-size:16px}
+.btn{width:100%;min-height:46px;border-radius:10px;background:var(--pu);font-weight:600;margin-top:6px}
+.btn.g{background:var(--b3)}
+.cd{display:flex;gap:10px;padding:8px 12px;text-align:left;width:100%;min-height:64px}
+.cd img{width:112px;aspect-ratio:16/9;border-radius:6px;object-fit:cover;background:var(--b3);flex:none}
+.cd div{min-width:0;display:flex;flex-direction:column;gap:2px}
+.cd span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mu);font-size:12px}
+.sec{padding:12px 12px 4px;font-weight:700;font-size:15px}
+.row{display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:48px;width:100%;text-align:left}
+.row .av{width:40px;height:40px;margin:0}
+.card{margin:12px;padding:12px;border-radius:10px;background:var(--b2);color:var(--mu);font-size:13px}
+.card code{color:var(--tx);word-break:break-all}
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--b2);border-top:1px solid var(--b3);padding-bottom:var(--sb);flex:none}
+nav button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:var(--mu);position:relative}
+nav button.on{color:var(--pu)}
+nav i{position:absolute;top:6px;left:calc(50% + 6px);width:8px;height:8px;border-radius:50%;background:var(--rd)}
+.ov{position:fixed;inset:0;z-index:20;background:var(--bg);padding:var(--st) 12px var(--sb);display:flex;flex-direction:column;overflow-y:auto}
+.ov.md{background:rgba(0,0,0,.7);justify-content:flex-end;padding:0}
+.ov.md>div{background:var(--b2);padding:16px 16px calc(16px + var(--sb));border-radius:16px 16px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(70px + var(--sb));transform:translateX(-50%);background:var(--tx);color:#000;padding:10px 16px;border-radius:20px;font-size:13px;z-index:40;max-width:90%;text-align:center}
+</style></head><body>
+<svg style="display:none"><defs>
+<symbol id="logo" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M11.64 5.93h1.43v4.28h-1.43m3.93-4.28H17v4.28h-1.43M7 2L3.43 5.57v12.86h4.28V22l3.58-3.57h2.85L20.57 12V2m-1.43 9.29l-2.85 2.85h-2.86l-2.5 2.5v-2.5H7.71V3.43h11.43z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.500-7 10-7 10z"/></symbol>
+<symbol id="comp" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></symbol>
+<symbol id="pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+</defs></svg>
+
+<header>
+<svg class="logo"><use href="#logo"/></svg><span class="sp"></span>
+<button class="ib" id="bS" aria-label="Buscar"><svg><use href="#search"/></svg></button>
+<button class="ib" id="bB" aria-label="Actividad"><svg><use href="#bell"/></svg><i class="dot" id="bd" hidden></i></button>
+<button class="pill" id="bL"></button>
+</header>
+
+<main>
+<section class="view on" id="v-home">
+ <div id="car"></div>
+ <div id="empty">
+  <h2>¿Qué quieres ver?</h2>
+  <p class="mu">Escribe el nombre de un canal o toca uno de arriba. Funciona sin iniciar sesión.</p>
+  <input class="in" id="inC" placeholder="Nombre del canal" autocapitalize="off" autocorrect="off" enterkeyhint="go">
+  <button class="btn" id="goC">Ver canal</button>
+ </div>
+ <div id="watch" hidden>
+  <div id="sh">
+   <button class="ib" id="bk" aria-label="Atrás"><svg><use href="#back"/></svg></button>
+   <div id="sav"></div>
+   <div class="nm"><div id="sn"></div><div id="sub"></div></div>
+   <button class="ib" id="star" aria-label="Favorito"><svg><use href="#star"/></svg></button>
+   <button class="fol" id="fol">Seguir</button>
+  </div>
+  <div class="pl" id="pl"></div>
+  <div class="inf"><img id="cat" alt="" hidden><div><div id="cname"></div><div id="ttl"></div></div></div>
+  <div class="acts"><button id="aS">Suscribirse</button><button id="aC">Compartir</button><button id="aW">Susurrar</button></div>
+  <div id="cw"><div id="chat"></div>
+   <div id="cb"><button class="ib" id="tc" aria-label="Ocultar o mostrar chat"><svg><use href="#chat"/></svg></button><button class="w" id="wr"></button></div>
+  </div>
+ </div>
+</section>
+<section class="view" id="v-follow"></section>
+<section class="view" id="v-explore"></section>
+<section class="view" id="v-act"></section>
+<section class="view" id="v-prof"></section>
+</main>
+
+<nav>
+<button data-t="home" class="on"><svg><use href="#home"/></svg>Inicio</button>
+<button data-t="follow"><svg><use href="#heart"/></svg>Siguiendo<i id="nd" hidden></i></button>
+<button data-t="explore"><svg><use href="#comp"/></svg>Explorar</button>
+<button data-t="act"><svg><use href="#pulse"/></svg>Actividad</button>
+<button data-t="prof"><svg><use href="#user"/></svg>Mi Perfil</button>
+</nav>
+
+<div class="ov" id="sr" hidden>
+ <div style="display:flex;align-items:center;gap:4px"><button class="ib" id="sx" aria-label="Cerrar"><svg><use href="#back"/></svg></button>
+ <input class="in" id="sq" style="margin:6px 0" placeholder="Buscar o escribir un canal" autocapitalize="off" autocorrect="off" enterkeyhint="search"></div>
+ <div id="sres"></div>
+</div>
+<div class="ov md" id="cfg" hidden><div>
+ <h3 style="margin-bottom:8px">Configurar Twitch</h3>
+ <p class="mu">Crea una app en dev.twitch.tv/console, pega aquí su Client ID y registra esta URL como "OAuth Redirect URL":</p>
+ <div class="card" style="margin:8px 0"><code id="ru"></code></div>
+ <input class="in" id="cid" placeholder="Client ID" autocapitalize="off" autocorrect="off" style="margin-top:0">
+ <button class="btn" id="svc">Guardar</button><button class="btn g" id="cxc">Cancelar</button>
+</div></div>
+<div id="toast" hidden></div>
+
+<script>
+// Opcional: pega aquí tu Client ID para no tener que escribirlo en el celular.
+const CLIENT_ID_FIJO='';
+const $=s=>document.querySelector(s),H=location.hostname;
+const LS={g:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},s:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+const REDIRECT_URI=location.origin+location.pathname;
+let CLIENT_ID=CLIENT_ID_FIJO||localStorage.getItem('tw_cid')||'',tok=localStorage.getItem('tw_tok'),me=null,live=[],cur=null,hist=[],tab='home',av={},
+ chatOn=LS.g('tw_chat',true),favs=LS.g('tw_fav',[]),rec=LS.g('tw_rec',[]);
+
+// --- OAuth: volver con #access_token
+(()=>{const h=new URLSearchParams(location.hash.slice(1));if(h.get('access_token')){
+ if(h.get('state')===localStorage.getItem('tw_st')){tok=h.get('access_token');localStorage.setItem('tw_tok',tok)}
+ history.replaceState(null,'',location.pathname+location.search)}})();
+
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+' M':n>=1e3?(n/1e3).toFixed(1)+' mil':n;
+const up=t=>{const s=(Date.now()-new Date(t))/1e3|0;return(s/3600|0)+':'+String(s%3600/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const th=u=>(u||'').replace('{width}','320').replace('{height}','180');
+const avh=l=>av[l]?`<img src="${esc(av[l])}" alt="">`:`<span class="ph">${esc((l[0]||'?').toUpperCase())}</span>`;
+const icon=i=>`<svg><use href="#${i}"/></svg>`;
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)};
+const mp=s=>({login:s.user_login,name:s.user_name,viewers:s.viewer_count,title:s.title,game:s.game_name,started:s.started_at,thumb:s.thumbnail_url,gid:s.game_id});
+const card=s=>`<button class="cd" data-l="${esc(s.login)}"><img loading="lazy" src="${esc(th(s.thumb))}" alt=""><div><b>${esc(s.name)}</b><span>${esc(s.title)}</span><small>${esc(s.game)} · ${fmt(s.viewers)}</small></div></button>`;
+
+async function api(p){const r=await fetch('https://api.twitch.tv/helix/'+p,{headers:{Authorization:'Bearer '+tok,'Client-Id':CLIENT_ID}});
+ if(r.status==401){logout(true);toast('La sesión expiró. Inicia sesión de nuevo.');throw 0}if(!r.ok)throw r.status;return(await r.json()).data}
+const q=(k,a)=>a.map(x=>k+'='+encodeURIComponent(x)).join('&');
+async function enrich(ls){const need=[...new Set(ls)].filter(l=>!(l in av));if(!tok||!need.length)return;
+ for(let i=0;i<need.length;i+=100){try{(await api('users?'+q('login',need.slice(i,i+100)))).forEach(u=>av[u.login]=u.profile_image_url)}catch{}}}
+
+function login(){if(!CLIENT_ID)return openCfg();
+ if(location.protocol!='https:'&&H!='localhost')toast('Twitch necesita que la página esté en HTTPS');
+ const st=Math.random().toString(36).slice(2);localStorage.setItem('tw_st',st);
+ location.href='https://id.twitch.tv/oauth2/authorize?'+new URLSearchParams({client_id:CLIENT_ID,redirect_uri:REDIRECT_URI,response_type:'token',scope:'user:read:follows user:read:email',state:st})}
+function logout(silent){localStorage.removeItem('tw_tok');tok=null;me=null;live=[];render();if(!silent)toast('Sesión cerrada')}
+function openCfg(){$('#ru').textContent=REDIRECT_URI;$('#cid').value=CLIENT_ID;$('#cfg').hidden=false}
+
+async function refresh(){if(!tok||!me)return;
+ const f=(await api('streams/followed?user_id='+me.id+'&first=100')).map(mp);
+ const fl=favs.filter(x=>!f.some(s=>s.login==x));let ex=[];
+ if(fl.length)try{ex=(await api('streams?first=100&'+q('user_login',fl.slice(0,100)))).map(mp)}catch{}
+ live=[...f,...ex];await enrich([...live.map(s=>s.login),...favs,...rec]);render()}
+async function boot(){if(tok&&CLIENT_ID)try{me=(await api('users'))[0];av[me.login]=me.profile_image_url;await refresh()}catch{}
+ render();const c=new URLSearchParams(location.search).get('c');if(c)load(c)}
+
+// --- Dibujo
+function render(){
+ $('#bL').className='pill'+(me?' im':'');$('#bL').innerHTML=me?avh(me.login):'Iniciar sesión';
+ const L=live.map(s=>({...s,on:1})),rest=favs.filter(f=>!live.some(s=>s.login==f)).map(f=>({login:f,name:f}));
+ const it=[...L,...rest];
+ $('#car').innerHTML=it.length?it.map(s=>`<button class="ch${cur&&cur.login==s.login?' cur':''}" data-l="${esc(s.login)}"><div class="av${s.on?'':' off'}">${avh(s.login)}${s.on?'<i class="lv">EN DIRECTO</i>':''}</div><b>${esc(s.name)}</b>${s.on?`<small><u></u>${fmt(s.viewers)}</small>`:''}</button>`).join(''):'<p class="mu" style="font-size:12px">Toca la estrella en un canal para guardarlo aquí.</p>';
+ $('#nd').hidden=$('#bd').hidden=!live.length;
+ $('#v-follow').innerHTML=(live.length?`<div class="sec">En directo</div>`+live.map(card).join(''):`<p class="card">${tok?'Ninguno de tus canales está en directo ahora.':'Inicia sesión para ver los canales que sigues en Twitch.'}</p>`)
+  +`<div class="sec">Favoritos guardados</div>`+(favs.length?favs.map(f=>`<div class="row"><button class="row" style="padding:0" data-l="${esc(f)}"><div class="av off" style="background:none;padding:0">${avh(f)}</div><b>${esc(f)}</b></button><button class="ib" data-rm="${esc(f)}" aria-label="Quitar">✕</button></div>`).join(''):'<p class="card">Aún no tienes favoritos.</p>')
+  +(rec.length?`<div class="sec">Vistos recientemente</div>`+rec.map(f=>`<button class="row" data-l="${esc(f)}"><div class="av off" style="background:none;padding:0">${avh(f)}</div><b>${esc(f)}</b></button>`).join(''):'');
+ const A=[...live].sort((a,b)=>new Date(b.started)-new Date(a.started));
+ $('#v-act').innerHTML=`<div class="sec">Actividad</div>`+(A.length?A.map(s=>`<button class="row" data-l="${esc(s.login)}"><div class="av">${avh(s.login)}</div><div><b>${esc(s.name)}</b> está en directo<br><small>${esc(s.game)} · hace ${up(s.started).slice(0,-3)} h</small></div></button>`).join(''):`<p class="card">${tok?'Sin novedades por ahora.':'Inicia sesión para ver cuándo empiezan directos tus canales.'}</p>`);
+ $('#v-prof').innerHTML=`<div class="card" style="color:var(--tx)">${me?`<div class="row" style="padding:0"><div class="av">${avh(me.login)}</div><div><b>${esc(me.display_name)}</b><br><small>${esc(me.email||'')}</small></div></div>`:'Sin sesión. Puedes ver cualquier canal y guardar favoritos sin iniciar sesión.'}</div>`
+  +`<div style="padding:0 12px">${me?'<button class="btn g" id="lo">Cerrar sesión</button>':'<button class="btn" id="li">Iniciar sesión con Twitch</button>'}<button class="btn g" id="oc">Configurar Client ID</button><button class="btn g" id="cl">Borrar favoritos y recientes</button></div>`
+  +`<div class="card">Para que el login y el reproductor funcionen en tu celular, sube esta página a HTTPS (GitHub Pages, Vercel o Netlify); <code>localhost</code> no funciona desde un teléfono. URL de redirección actual:<br><code>${esc(REDIRECT_URI)}</code></div>`;
+ if(cur)info()}
+function info(){const c=cur,fav=favs.includes(c.login);
+ $('#sav').innerHTML=avh(c.login);$('#sn').innerHTML=esc(c.name)+(c.partner?'<s>✓</s>':'');
+ $('#sub').innerHTML=c.started?`<u></u>${fmt(c.viewers)} · <span id="up">${up(c.started)}</span>`:(tok?'Sin conexión':'Inicia sesión para ver datos');
+ $('#cat').hidden=!c.box;$('#cat').src=c.box||'';$('#cname').textContent=c.game||'';$('#ttl').textContent=c.title||'';
+ $('#star').classList.toggle('on',fav);$('#fol').classList.toggle('on',!!c.fol);$('#fol').textContent=c.fol?'Siguiendo':'Seguir';
+ $('#wr').textContent=me?'Escribir en el chat':'Inicia sesión para chatear'}
+function setChat(){if(!cur)return;$('#chat').innerHTML=chatOn?`<iframe src="https://www.twitch.tv/embed/${cur.login}/chat?parent=${H}&darkpopout" title="Chat"></iframe>`:'<div class="off"><div>Chat oculto para ahorrar batería y datos.<br><br><button class="pill" id="sc">Mostrar chat</button></div></div>'}
+
+// --- Cargar canal
+async function load(l,back){l=(l||'').trim().toLowerCase().replace(/^.*twitch\.tv\//,'').replace(/[^a-z0-9_]/g,'');if(!l)return;
+ if(!H)toast('Abre la app desde una dirección HTTPS para que Twitch funcione');
+ if(cur&&cur.login!=l&&!back)hist.push(cur.login);
+ cur={login:l,name:l};rec=[l,...rec.filter(x=>x!=l)].slice(0,12);LS.s('tw_rec',rec);
+ go('home');$('#empty').hidden=true;$('#watch').hidden=false;$('#sr').hidden=true;
+ $('#pl').innerHTML=`<iframe src="https://player.twitch.tv/?channel=${l}&parent=${H}&autoplay=true&muted=false" allow="autoplay;fullscreen;picture-in-picture" allowfullscreen title="Reproductor"></iframe>`;
+ setChat();info();render();
+ if(tok&&me)try{const c=cur;
+  const[u]=await api('users?login='+l);if(!u||cur!==c)return;
+  av[l]=u.profile_image_url;c.name=u.display_name;c.partner=u.broadcaster_type=='partner';
+  const[s]=await api('streams?user_login='+l);if(s&&cur===c){Object.assign(c,mp(s));
+   try{const[g]=await api('games?id='+s.game_id);if(g)c.box=g.box_art_url.replace('{width}','90').replace('{height}','120')}catch{}}
+  try{c.fol=(await api(`channels/followed?user_id=${me.id}&broadcaster_id=${u.id}`)).length>0}catch{}
+  if(cur===c)info();render()}catch{}}
+
+async function explore(){const v=$('#v-explore');
+ if(!tok){v.innerHTML=`<div class="sec">Explorar</div><p class="card">Inicia sesión para ver los directos más vistos. Mientras tanto, escribe un canal en Inicio.</p>`;return}
+ v.innerHTML='<p class="card">Cargando…</p>';
+ try{v.innerHTML=`<div class="sec">Directos populares</div>`+(await api('streams?first=30')).map(mp).map(card).join('')}catch{v.innerHTML='<p class="card">No se pudo cargar. Intenta de nuevo.</p>'}}
+function go(t){tab=t;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id=='v-'+t));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));$('#car').hidden=t!='home'&&false;if(t=='explore')explore()}
+const toggleFav=l=>{favs=favs.includes(l)?favs.filter(x=>x!=l):[l,...favs];LS.s('tw_fav',favs);enrich([l]).then(render);render()};
+
+// --- Búsqueda
+let sT;$('#sq').oninput=e=>{clearTimeout(sT);const v=e.target.value.trim();if(!tok||v.length<2){$('#sres').innerHTML='';return}
+ sT=setTimeout(async()=>{try{const d=await api('search/channels?first=8&query='+encodeURIComponent(v));
+  d.forEach(c=>av[c.broadcaster_login]=c.thumbnail_url);
+  $('#sres').innerHTML=d.map(c=>`<button class="row" data-l="${esc(c.broadcaster_login)}"><div class="av${c.is_live?'':' off'}">${avh(c.broadcaster_login)}</div><div><b>${esc(c.display_name)}</b>${c.is_live?' <u></u>':''}<br><small>${esc(c.game_name||'')}</small></div></button>`).join('')}catch{}},300)};
+$('#sq').onkeydown=e=>{if(e.key=='Enter')load(e.target.value)};
+$('#bS').onclick=()=>{$('#sr').hidden=false;$('#sq').focus()};$('#sx').onclick=()=>$('#sr').hidden=true;
+
+// --- Eventos
+document.addEventListener('click',e=>{const t=e.target.closest('[data-l],[data-t],[data-rm],button');if(!t)return;
+ if(t.dataset.rm){toggleFav(t.dataset.rm);return}if(t.dataset.l){load(t.dataset.l);return}if(t.dataset.t){go(t.dataset.t);return}
+ const id=t.id;
+ if(id=='bL')me?go('prof'):login();else if(id=='li')login();else if(id=='lo')logout();else if(id=='oc')openCfg();
+ else if(id=='cl'){favs=[];rec=[];LS.s('tw_fav',[]);LS.s('tw_rec',[]);render();toast('Favoritos y recientes borrados')}
+ else if(id=='bB')go('act');
+ else if(id=='goC')load($('#inC').value);
+ else if(id=='bk'){const p=hist.pop();p?load(p,1):(go('follow'))}
+ else if(id=='star'&&cur)toggleFav(cur.login);
+ else if(id=='fol'&&cur){window.open('https://www.twitch.tv/'+cur.login,'_blank');toast('Twitch solo permite seguir desde su web o app oficial')}
+ else if(id=='aS'&&cur)window.open('https://www.twitch.tv/subs/'+cur.login,'_blank');
+ else if(id=='aW')window.open('https://www.twitch.tv/inbox','_blank');
+ else if(id=='aC'&&cur){const u='https://twitch.tv/'+cur.login;navigator.share?navigator.share({url:u}).catch(()=>{}):navigator.clipboard.writeText(u).then(()=>toast('Enlace copiado'))}
+ else if(id=='tc'||id=='sc'){chatOn=!chatOn||id=='sc';LS.s('tw_chat',chatOn);setChat()}
+ else if(id=='wr'&&cur)me?window.open(`https://www.twitch.tv/popout/${cur.login}/chat?popout=`,'_blank'):login();
+ else if(id=='svc'){CLIENT_ID=$('#cid').value.trim();localStorage.setItem('tw_cid',CLIENT_ID);$('#cfg').hidden=true;toast('Guardado');if(!tok&&CLIENT_ID)login()}
+ else if(id=='cxc')$('#cfg').hidden=true});
+$('#inC').onkeydown=e=>{if(e.key=='Enter')load(e.target.value)};
+setInterval(()=>{const u=$('#up');if(u&&cur&&cur.started)u.textContent=up(cur.started)},1000);
+setInterval(()=>{if(tok&&me&&!document.hidden)refresh().catch(()=>{})},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tok&&me)refresh().catch(()=>{})});
+boot();
+</script></body></html>
