@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
@@ -7,24 +7,41 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Twitch Lite">
-  <meta name="theme-color" content="#09090b">
+  <meta name="theme-color" content="#000000">
   <title>Twitch Lite</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
   <style>
     :root {
       color-scheme: dark;
-      --bg: #09090b;
-      --card: #141417;
-      --surface: #1f1f24;
-      --surface-active: #27272e;
-      --border: #2a2a30;
-      --accent: #9146ff;
-      --text: #f4f4f5;
-      --muted: #a1a1aa;
+      --bg: #000000;
+      --bg-elev: #111113;
+      --surface: #1b1b1e;
+      --surface-active: #27272c;
+      --border: #1e1e22;
+      --text: #f5f5f7;
+      --muted: #8e8e93;
+      --accent: #a970ff;
       --live: #ff3b30;
+      --ok: #30d158;
+      --warn: #facc15;
+      --danger: #ff453a;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --chat-font-size: 13px;
+      --chat-spacing: 6px;
+      --chat-emote-scale: 1;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #ffffff;
+      --bg-elev: #f4f4f6;
+      --surface: #e8e8ed;
+      --surface-active: #dadade;
+      --border: #e2e2e6;
+      --text: #111113;
+      --muted: #636366;
     }
 
     * {
@@ -48,8 +65,6 @@
       flex-direction: column;
       height: 100dvh;
       width: 100%;
-      padding: calc(var(--safe-top) + 6px) 10px calc(var(--safe-bottom) + 6px);
-      gap: 8px;
       background: var(--bg);
     }
 
@@ -58,45 +73,59 @@
       flex-direction: column;
       flex: 1;
       min-height: 0;
-      gap: 8px;
+      padding-top: var(--safe-top);
+      background: var(--bg);
     }
 
     .view.active {
       display: flex;
     }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
     }
 
-    /* ===== BOTONES BASE PLANOS ===== */
-    .circle-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      display: inline-flex;
+    button:active { opacity: 0.65; }
+    button:disabled { opacity: 0.45; cursor: default; }
+
+    /* ===== ENCABEZADOS PRINCIPALES ===== */
+    .main-header {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      cursor: pointer;
+      justify-content: space-between;
+      padding: 12px 16px 8px;
       flex-shrink: 0;
     }
 
-    .circle-btn.active-star {
-      color: #facc15;
-      border-color: #6b5a1e;
+    .main-header h1 {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      line-height: 1.1;
     }
 
-    .circle-btn:disabled {
-      opacity: 0.6;
-      cursor: default;
+    .header-right-icons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    .circle-btn.spinning svg {
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .icon-btn.spinning svg {
       animation: spin 0.7s linear infinite;
     }
 
@@ -104,135 +133,476 @@
       to { transform: rotate(360deg); }
     }
 
-    .pill-btn {
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 7px 14px;
-      cursor: pointer;
-      white-space: nowrap;
-      line-height: 1.1;
-    }
-
-    .pill-btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .pill-btn.full {
-      width: 100%;
-      padding: 11px 14px;
-      font-size: 14px;
-      text-align: center;
-    }
-
-    .pill-btn:active,
-    .circle-btn:active,
-    .stream-item:active,
-    .game-card:active {
-      opacity: 0.78;
-    }
-
-    /* ===== VISTA 1: REPRODUCTOR (INICIO) ===== */
-    #view-player {
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .player-top-card {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      padding: 8px 10px;
+    .profile-trigger {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--warn);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-elev);
+      color: var(--warn);
       flex-shrink: 0;
     }
 
-    .player-header-row {
+    .profile-trigger img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ===== SUBPESTAÑAS (TOP) ===== */
+    .subtabs {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 2px 16px 0;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .subtab-btn {
+      position: relative;
+      padding: 8px 0 11px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .subtab-btn.active {
+      color: var(--text);
+    }
+
+    .subtab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .cat-drill-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .cat-drill-bar.show {
+      display: flex;
+    }
+
+    .cat-drill-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ===== CONTENIDO DESPLAZABLE ===== */
+    .scroll-area {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 6px 0 12px;
+    }
+
+    .section-divider {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      width: 100%;
+      padding: 16px 16px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .section-divider .chev {
+      transition: transform 0.15s ease;
+    }
+
+    .section-divider.collapsed .chev {
+      transform: rotate(-90deg);
+    }
+
+    /* ===== FILAS DE STREAMS (ESTILO FROSTY) ===== */
+    .stream-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 16px;
+      width: 100%;
+      text-align: left;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 84px;
+    }
+
+    .stream-row:active {
+      background: var(--bg-elev);
+    }
+
+    .stream-thumb-wrap {
+      position: relative;
+      width: 112px;
+      aspect-ratio: 16 / 9;
+      flex-shrink: 0;
+      background: #111;
+      overflow: hidden;
+      border-radius: 3px;
+    }
+
+    .stream-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .uptime-pill {
+      position: absolute;
+      left: 4px;
+      bottom: 4px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stream-meta {
+      flex: 1;
       min-width: 0;
     }
 
-    .header-left-group {
+    .stream-user-line {
       display: flex;
       align-items: center;
       gap: 6px;
       min-width: 0;
-      flex: 1;
     }
 
-    .header-left-group .channel-title-row {
-      margin-left: 2px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .header-right-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .mini-avatar {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--surface);
       flex-shrink: 0;
     }
 
-    .player-top-card .circle-btn {
+    .stream-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-star-dot {
+      color: var(--warn);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .stream-title-line {
+      font-size: 13px;
+      color: var(--text);
+      opacity: 0.9;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stream-sub-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Tarjetas grandes */
+    .large-cards .stream-row {
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 16px 14px;
+      contain-intrinsic-size: auto 270px;
+    }
+
+    .large-cards .stream-thumb-wrap {
+      width: 100%;
+      border-radius: 6px;
+    }
+
+    .large-cards .stream-meta {
+      width: 100%;
+    }
+
+    .large-cards .mini-avatar {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Ocultar miniaturas */
+    .no-thumbs .stream-thumb-wrap {
+      display: none;
+    }
+
+    .no-thumbs .stream-row {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      contain-intrinsic-size: auto 66px;
+    }
+
+    /* Filas offline y categorías */
+    .offline-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 16px;
+      width: 100%;
+      text-align: left;
+    }
+
+    .offline-row:active {
+      background: var(--bg-elev);
+    }
+
+    .offline-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--surface);
+      opacity: 0.6;
+      flex-shrink: 0;
+    }
+
+    .offline-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 16px;
+      width: 100%;
+      text-align: left;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 76px;
+    }
+
+    .cat-row:active {
+      background: var(--bg-elev);
+    }
+
+    .cat-art {
+      width: 48px;
+      height: 64px;
+      object-fit: cover;
+      background: var(--surface);
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .cat-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* ===== BUSCAR ===== */
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 16px 10px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .search-box input {
+      flex: 1;
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .search-box input::placeholder {
+      color: var(--muted);
+    }
+
+    .history-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .history-row:active {
+      background: var(--bg-elev);
+    }
+
+    .text-action {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .live-badge-txt {
+      color: var(--live);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    /* ===== REPRODUCTOR (ESTILO FROSTY) ===== */
+    .player-topbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: #000;
+      color: #fff;
+      flex-shrink: 0;
+      min-height: 46px;
+    }
+
+    .player-topbar .icon-btn {
+      color: #fff;
       width: 32px;
       height: 32px;
     }
 
-    .channel-title-row {
-      display: flex;
-      align-items: center;
-      gap: 4px;
+    .player-topbar .icon-btn.fav-on {
+      color: var(--warn);
+    }
+
+    .player-head-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #1d1d20;
+      flex-shrink: 0;
+    }
+
+    .player-head-text {
+      flex: 1;
       min-width: 0;
     }
 
-    .channel-name {
-      font-size: 15px;
+    .player-head-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .player-head-name {
+      font-size: 14px;
       font-weight: 700;
-      letter-spacing: -0.2px;
+      color: #fff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      min-width: 0;
     }
 
-    .verified-icon {
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
+    .player-head-sub {
+      font-size: 11px;
+      color: #a1a1aa;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-topbar.compact .player-head-sub {
       display: none;
     }
 
-    .verified-icon.show {
-      display: inline-block;
+    .player-video-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      flex-shrink: 0;
     }
 
-    .player-meta-row {
+    .player-video-wrap.hidden {
+      display: none;
+    }
+
+    .player-video-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #000;
+    }
+
+    .player-meta-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      min-width: 0;
+      padding: 6px 12px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      min-height: 36px;
     }
 
-    .channel-meta {
+    .player-stats {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       font-size: 12px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
       min-width: 0;
-      flex: 1;
-      padding-left: 2px;
+      white-space: nowrap;
+    }
+
+    .player-stats.hidden {
+      visibility: hidden;
     }
 
     .live-dot {
@@ -240,600 +610,507 @@
       height: 7px;
       border-radius: 50%;
       background: var(--live);
-      flex-shrink: 0;
       display: inline-block;
-    }
-
-    .sub-pill {
-      padding: 7px 12px;
-    }
-
-    .gift-pill {
-      padding: 6px 12px;
       flex-shrink: 0;
     }
 
-    /* Video 16:9 */
-    .video-card {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000000;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .video-card iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-      background: #000000;
-    }
-
-    /* Info del juego / stream (plegable) */
-    .game-card {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 11px;
-      flex-shrink: 0;
-      border-radius: 16px;
-      cursor: pointer;
-    }
-
-    .game-art {
-      width: 44px;
-      height: 58px;
-      border-radius: 8px;
-      object-fit: cover;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .game-text {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .game-name {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .stream-title {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 3px;
-      line-height: 1.35;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .game-actions {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .twitch-app-btn {
-      padding: 6px 10px;
-      font-size: 11px;
-    }
-
-    .game-chevron {
-      width: 18px;
-      height: 18px;
-      color: var(--muted);
+    .stat-group {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      gap: 4px;
     }
 
-    .game-card.collapsed {
-      padding: 7px 11px;
-      gap: 8px;
-    }
-
-    .game-card.collapsed .game-art {
-      width: 24px;
-      height: 32px;
-      border-radius: 5px;
-    }
-
-    .game-card.collapsed .stream-title {
-      display: none;
-    }
-
-    .game-card.collapsed .game-chevron svg {
-      transform: rotate(180deg);
-    }
-
-    /* Sala de chat */
-    .chat-card {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      min-height: 190px;
-      overflow: hidden;
-    }
-
-    .chat-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .chat-header-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      color: var(--muted);
-      text-transform: uppercase;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .chat-toggle-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .chat-body {
-      flex: 1;
-      min-height: 0;
-      background: var(--card);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .chat-body iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-      background: var(--card);
-    }
-
-    .chat-off-state {
-      flex: 1;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 18px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .chat-off-state.show {
-      display: flex;
-    }
-
-    /* Estado vacío en Inicio cuando aún no hay stream */
-    .empty-player {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      flex: 1;
-      padding: 24px 20px;
-      gap: 12px;
-    }
-
-    .empty-player h2 {
-      font-size: 17px;
-      font-weight: 700;
-    }
-
-    .empty-player p {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.45;
-      max-width: 280px;
-    }
-
-    /* ===== VISTAS DE LISTA (SIGUIENDO, EXPLORAR, ACTIVIDAD, PERFIL) ===== */
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 14px;
-      flex-shrink: 0;
-    }
-
-    .section-header h1 {
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.2px;
-    }
-
-    .section-actions {
+    .player-bar-actions {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
     }
 
-    .search-bar {
-      display: flex;
-      gap: 8px;
-      padding: 6px 8px;
-      flex-shrink: 0;
-      border-radius: 14px;
-    }
-
-    .search-bar input {
-      flex: 1;
-      background: transparent;
-      border: 0;
+    .chip-btn {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface);
       color: var(--text);
-      padding: 6px 8px;
-      font-size: 14px;
-      outline: none;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
     }
 
-    .search-bar input::placeholder {
-      color: var(--muted);
+    .chip-btn.accent {
+      background: var(--accent);
+      color: #fff;
     }
 
-    .scroll-list {
+    /* Chat panel */
+    .chat-panel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .chat-panel iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: var(--bg);
+      flex: 1;
+    }
+
+    .irc-wrap {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .irc-wrap.show {
+      display: flex;
+    }
+
+    .irc-list {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+      padding: 8px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding-bottom: 6px;
+      gap: var(--chat-spacing);
     }
 
-    .stream-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px;
-      border-radius: 16px;
-      cursor: pointer;
-      content-visibility: auto;
-      contain-intrinsic-size: auto 92px;
-      contain: layout style paint;
+    .chat-msg {
+      font-size: var(--chat-font-size);
+      line-height: 1.38;
+      word-break: break-word;
+      color: var(--text);
     }
 
-    .stream-thumb {
-      width: 112px;
-      aspect-ratio: 16 / 9;
-      border-radius: 10px;
-      object-fit: cover;
-      background: #000;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
+    .chat-msg.divider {
+      padding-bottom: var(--chat-spacing);
+      border-bottom: 1px solid var(--border);
     }
 
-    .stream-info {
-      min-width: 0;
-      flex: 1;
+    .chat-msg.first-msg {
+      background: rgba(169, 112, 255, 0.14);
+      border-left: 2px solid var(--accent);
+      padding: 3px 6px;
+      border-radius: 3px;
     }
 
-    .stream-user-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .stream-viewers {
-      font-size: 12px;
-      font-weight: 500;
+    .chat-msg.notice {
+      background: var(--bg-elev);
+      border-left: 2px solid var(--accent);
+      padding: 4px 8px;
       color: var(--muted);
+      font-style: italic;
     }
 
-    .stream-item-title {
-      font-size: 12px;
+    .chat-msg.deleted {
+      opacity: 0.42;
+      text-decoration: line-through;
+    }
+
+    .chat-ts {
       color: var(--muted);
-      margin-top: 3px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      font-size: 0.85em;
+      margin-right: 5px;
+      font-variant-numeric: tabular-nums;
     }
 
-    .stream-item-game {
-      font-size: 11px;
-      color: #b78cff;
-      margin-top: 4px;
-      font-weight: 600;
-    }
-
-    .empty-msg {
-      padding: 26px 18px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .group-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
+    .chat-badge {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-right: 4px;
+      color: #fff;
+      background: #4b5563;
+      vertical-align: 1px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      padding: 6px 4px 2px;
     }
 
-    /* Favoritos / historial compactos */
-    .fav-item {
+    .chat-badge.mod { background: #00ad03; }
+    .chat-badge.vip { background: #e005b9; }
+    .chat-badge.sub { background: #6441a5; }
+    .chat-badge.broadcaster { background: #e91916; }
+
+    .chat-user {
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .chat-emote {
+      height: calc(1.35em * var(--chat-emote-scale));
+      width: auto;
+      vertical-align: middle;
+      margin: -2px 1px;
+    }
+
+    .irc-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      cursor: pointer;
-    }
-
-    .fav-main {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .fav-title-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .fav-name {
-      font-size: 14px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .fav-viewers {
-      font-size: 11px;
-      font-weight: 500;
+      gap: 8px;
+      margin: 6px 12px 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      font-size: 12px;
       color: var(--muted);
       flex-shrink: 0;
     }
 
-    .fav-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .fav-sub.live-game {
-      color: #b78cff;
-      font-weight: 600;
-    }
-
-    /* ===== PERFIL ===== */
-    .profile-card {
-      padding: 14px;
-      display: flex;
+    .chat-off-box {
+      display: none;
+      flex: 1;
       flex-direction: column;
-      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
     }
 
-    .profile-top {
+    .chat-off-box.show {
+      display: flex;
+    }
+
+    /* ===== AJUSTES (ESTILO FROSTY) ===== */
+    .settings-topbar {
       display: flex;
       align-items: center;
-      gap: 12px;
-    }
-
-    .profile-avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      object-fit: cover;
+      justify-content: space-between;
+      padding: 10px 12px 8px;
       flex-shrink: 0;
     }
 
-    .profile-meta {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .profile-name {
-      font-size: 16px;
+    .settings-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 20px;
       font-weight: 700;
+      color: var(--text);
     }
 
-    .profile-sub {
-      font-size: 12px;
+    .settings-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0 calc(var(--safe-bottom) + 20px);
+    }
+
+    .settings-group-label {
+      padding: 18px 16px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
       color: var(--muted);
-      margin-top: 2px;
+      text-transform: uppercase;
     }
 
-    .field-label {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    .text-input {
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
       width: 100%;
+      padding: 13px 16px;
+      text-align: left;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    button.settings-row:active {
+      background: var(--bg-elev);
+    }
+
+    .settings-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .settings-row-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .settings-row-title {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .settings-row-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .account-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
       background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .green-check {
+      color: var(--ok);
+      font-weight: 800;
+      font-size: 14px;
+      margin-left: 4px;
+    }
+
+    .account-panel {
+      display: none;
+      padding: 4px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .account-panel.show {
+      display: flex;
+    }
+
+    .field-input {
+      width: 100%;
+      background: var(--bg-elev);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 10px 12px;
       color: var(--text);
       font-size: 13px;
       outline: none;
     }
 
-    .hint-text {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.4;
-      word-break: break-all;
-    }
-
-    .switch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 4px 0;
-    }
-
-    .switch-title {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .switch-desc {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .switch-btn {
-      width: 46px;
-      height: 26px;
+    .pill-btn {
+      padding: 9px 14px;
       border-radius: 999px;
-      border: 1px solid var(--border);
       background: var(--surface);
-      position: relative;
-      cursor: pointer;
-      flex-shrink: 0;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
     }
 
-    .switch-btn::after {
+    .pill-btn.accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .pill-btn.danger {
+      color: var(--danger);
+    }
+
+    .toggle-switch {
+      width: 46px;
+      height: 27px;
+      border-radius: 999px;
+      background: var(--surface-active);
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+
+    .toggle-switch::after {
       content: "";
       position: absolute;
       top: 3px;
       left: 3px;
-      width: 18px;
-      height: 18px;
+      width: 21px;
+      height: 21px;
       border-radius: 50%;
-      background: #a1a1aa;
+      background: #fff;
+      transition: transform 0.15s ease;
     }
 
-    .switch-btn.on {
-      background: var(--accent);
-      border-color: var(--accent);
+    .toggle-switch.on {
+      background: var(--ok);
     }
 
-    .switch-btn.on::after {
-      left: 23px;
-      background: #ffffff;
+    .toggle-switch.on::after {
+      transform: translateX(19px);
     }
 
-    .sleep-pills {
+    .seg-control {
       display: flex;
-      gap: 6px;
+      margin: 0 16px 8px;
+      border-radius: 8px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      overflow: hidden;
     }
 
-    .sleep-pills .pill-btn {
+    .seg-btn {
       flex: 1;
-      text-align: center;
-      padding: 8px 6px;
+      padding: 9px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      border-right: 1px solid var(--border);
     }
 
-    .status-toast {
+    .seg-btn:last-child { border-right: 0; }
+
+    .seg-btn.active {
+      background: var(--surface-active);
+      color: var(--text);
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+    }
+
+    .swatch.active {
+      border-color: var(--text);
+      transform: scale(1.1);
+    }
+
+    .slider-block {
+      padding: 8px 16px 12px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .slider-head span:last-child {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .chat-preview-box {
+      margin: 6px 16px 10px;
+      padding: 10px 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--chat-spacing);
+    }
+
+    .settings-footer {
+      text-align: center;
+      padding: 20px 16px 8px;
       font-size: 12px;
-      color: #4ade80;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .toast-inline {
+      margin: 0 16px 8px;
+      font-size: 12px;
+      color: var(--ok);
       display: none;
     }
 
-    .status-toast.show {
-      display: block;
-    }
+    .toast-inline.show { display: block; }
+    .toast-inline.error { color: var(--danger); }
 
-    .status-toast.error {
-      color: #f87171;
-    }
-
-    /* ===== BARRA DE NAVEGACIÓN INFERIOR ===== */
-    .bottom-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 5px;
-      border-radius: 28px;
-      flex-shrink: 0;
-    }
-
-    .nav-btn {
-      flex: 1;
+    /* ===== MENSAJES VACÍOS ===== */
+    .empty-state {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      padding: 7px 2px;
-      border-radius: 22px;
-      background: transparent;
-      border: 0;
+      text-align: center;
+      padding: 36px 24px;
+      gap: 12px;
+      font-size: 14px;
       color: var(--muted);
-      font-size: 10px;
-      font-weight: 600;
-      cursor: pointer;
+      line-height: 1.45;
+    }
+
+    .fav-chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .fav-mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 13px;
+    }
+
+    /* ===== BARRA INFERIOR (3 ÍCONOS) ===== */
+    .bottom-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 10px 0 calc(var(--safe-bottom) + 10px);
+      flex-shrink: 0;
+    }
+
+    .bottom-nav.hidden {
+      display: none;
+    }
+
+    .nav-btn {
+      flex: 1;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
     }
 
     .nav-btn svg {
-      width: 21px;
-      height: 21px;
+      width: 24px;
+      height: 24px;
       stroke: currentColor;
       fill: none;
-      stroke-width: 1.9;
+      stroke-width: 2;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
 
     .nav-btn.active {
-      background: var(--surface-active);
-      color: var(--text);
+      color: var(--accent);
     }
 
-    .nav-btn.active svg.fill-active {
+    .nav-btn.active svg.fill-on-active {
       fill: var(--accent);
-      stroke: var(--accent);
-    }
-
-    .nav-btn.active svg:not(.fill-active) {
       stroke: var(--accent);
     }
   </style>
@@ -841,225 +1118,441 @@
 <body>
   <div class="app">
 
-    <!-- ===== VISTA 1: INICIO / REPRODUCTOR ===== -->
-    <section id="view-player" class="view">
-      <div id="player-content" style="display:none; flex-direction:column; flex:1; min-height:0; gap:8px;">
-        <!-- Tarjeta superior del streamer (compacta en 2 filas) -->
-        <div class="card player-top-card">
-          <div class="player-header-row">
-            <div class="header-left-group">
-              <button id="back-btn" class="circle-btn" aria-label="Volver">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-              </button>
-              <button id="refresh-player-btn" class="circle-btn" aria-label="Actualizar directo">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-              </button>
-              <div class="channel-title-row">
-                <span id="active-name" class="channel-name">Canal</span>
-                <svg id="verified-badge" class="verified-icon" viewBox="0 0 24 24" aria-label="Verificado">
-                  <path fill="#9146ff" d="M12 2l2.39 1.66 2.91-.05 1.15 2.67 2.41 1.62-.63 2.84.88 2.77-2.25 1.84-.36 2.89-2.89.36L12 22l-2.39-1.66-2.91.05-1.15-2.67-2.41-1.62.63-2.84-.88-2.77 2.25-1.84.36-2.89 2.89-.36L12 2z"/>
-                  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.4 2.4 4.8-5"/>
-                </svg>
-              </div>
-            </div>
-            <div class="header-right-group">
-              <button id="fav-btn" class="circle-btn" aria-label="Favorito">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              </button>
-              <button id="sub-btn" class="pill-btn primary sub-pill">Suscribirse</button>
-            </div>
-          </div>
-
-          <div class="player-meta-row">
-            <div class="channel-meta">
-              <span class="live-dot"></span>
-              <span id="active-meta">En directo</span>
-            </div>
-            <button id="gift-btn" class="pill-btn gift-pill">Regalar una sub</button>
-          </div>
+    <!-- ===== 1. SIGUIENDO ===== -->
+    <section id="view-following" class="view active">
+      <header class="main-header">
+        <h1>Siguiendo</h1>
+        <div class="header-right-icons">
+          <button id="refresh-following-btn" class="icon-btn" aria-label="Actualizar siguiendo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+          <button class="profile-trigger header-profile-btn" aria-label="Abrir ajustes">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+          </button>
         </div>
-
-        <!-- Reproductor 16:9 -->
-        <div class="video-card">
-          <iframe id="player-iframe" src="about:blank" allow="autoplay; fullscreen" allowfullscreen playsinline></iframe>
-        </div>
-
-        <!-- Tarjeta de categoría / título (plegable + enlace a app oficial) -->
-        <div id="game-card" class="card game-card" role="button" tabindex="0" aria-expanded="true" aria-label="Contraer o expandir detalles del directo">
-          <img id="game-art" class="game-art" alt="Categoría" decoding="async">
-          <div class="game-text">
-            <div id="detail-game" class="game-name">Twitch</div>
-            <div id="detail-title" class="stream-title">Toca un canal para ver su directo.</div>
-          </div>
-          <div class="game-actions">
-            <button id="open-twitch-btn" type="button" class="pill-btn twitch-app-btn" aria-label="Abrir en la app de Twitch">Twitch ↗</button>
-            <span class="game-chevron" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
-            </span>
-          </div>
-        </div>
-
-        <!-- Tarjeta de chat -->
-        <div class="card chat-card">
-          <div class="chat-header">
-            <span id="chat-header-title" class="chat-header-title">Sala de chat</span>
-            <button id="toggle-chat-btn" class="chat-toggle-btn">Ocultar</button>
-          </div>
-          <div class="chat-body">
-            <iframe id="chat-iframe" src="about:blank"></iframe>
-            <div id="chat-off-state" class="chat-off-state">
-              <span>Chat pausado para liberar RAM y batería.</span>
-              <button id="load-chat-btn" class="pill-btn primary">Cargar chat</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Estado inicial sin canal abierto -->
-      <div id="player-empty" class="card empty-player">
-        <h2>Ningún directo abierto</h2>
-        <p>Elige un canal en <strong>Siguiendo</strong> o <strong>Explorar</strong> para abrir el reproductor aquí.</p>
-        <button id="go-following-btn" class="pill-btn primary">Ir a Siguiendo</button>
-        <button id="resume-last-btn" class="pill-btn" style="display:none;"></button>
-      </div>
+      </header>
+      <div id="following-content" class="scroll-area"></div>
     </section>
 
-    <!-- ===== VISTA 2: SIGUIENDO ===== -->
-    <section id="view-following" class="view active">
-      <div class="card section-header">
-        <h1>Siguiendo</h1>
-        <button id="refresh-following-btn" class="circle-btn" aria-label="Actualizar">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-        </button>
+    <!-- ===== 2. TOP (STREAMS / CATEGORÍAS) ===== -->
+    <section id="view-top" class="view">
+      <header class="main-header">
+        <h1>Top</h1>
+        <div class="header-right-icons">
+          <button id="refresh-top-btn" class="icon-btn" aria-label="Actualizar top">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+          <button class="profile-trigger header-profile-btn" aria-label="Abrir ajustes">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="top-subtabs" class="subtabs">
+        <button class="subtab-btn active" data-sub="streams">Streams</button>
+        <button class="subtab-btn" data-sub="categories">Categorías</button>
       </div>
 
-      <form id="manual-form" class="card search-bar">
-        <input id="manual-input" type="text" placeholder="Buscar o ir a canal (ej: stskarman)" autocapitalize="none" autocomplete="off">
-        <button type="submit" class="pill-btn primary">Ver</button>
+      <div id="top-cat-bar" class="cat-drill-bar">
+        <button id="top-cat-back" class="icon-btn" aria-label="Volver a categorías">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span id="top-cat-title" class="cat-drill-title">Categoría</span>
+      </div>
+
+      <div id="top-content" class="scroll-area"></div>
+    </section>
+
+    <!-- ===== 3. BUSCAR ===== -->
+    <section id="view-search" class="view">
+      <header class="main-header">
+        <h1>Buscar</h1>
+        <div class="header-right-icons">
+          <button class="profile-trigger header-profile-btn" aria-label="Abrir ajustes">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <form id="search-form" class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="search-input" type="search" placeholder="Buscar canales o categorías" autocapitalize="none" autocomplete="off">
       </form>
 
-      <div id="following-list" class="scroll-list">
-        <div class="card empty-msg">
-          <span>Inicia sesión con tu cuenta de Twitch para ver tus canales seguidos en directo, o escribe un canal arriba.</span>
-          <button id="quick-login-btn" class="pill-btn primary">Iniciar sesión</button>
-        </div>
-      </div>
+      <div id="search-content" class="scroll-area"></div>
     </section>
 
-    <!-- ===== VISTA 3: EXPLORAR ===== -->
-    <section id="view-explore" class="view">
-      <div class="card section-header">
-        <h1>Explorar</h1>
-        <button id="refresh-explore-btn" class="circle-btn" aria-label="Actualizar">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    <!-- ===== 4. REPRODUCTOR + CHAT ===== -->
+    <section id="view-player" class="view">
+      <div id="player-top-bar" class="player-topbar">
+        <button id="player-back-btn" class="icon-btn" aria-label="Volver">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <img id="player-avatar" class="player-head-avatar" alt="" decoding="async">
+        <div class="player-head-text">
+          <div class="player-head-name-row">
+            <span id="player-name" class="player-head-name">Canal</span>
+          </div>
+          <div id="player-sub" class="player-head-sub">En directo</div>
+        </div>
+        <button id="player-fav-btn" class="icon-btn" aria-label="Favorito">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+        <button id="player-reload-btn" class="icon-btn" aria-label="Recargar directo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <button id="player-settings-btn" class="icon-btn" aria-label="Ajustes">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
 
-      <div id="explore-list" class="scroll-list">
-        <div class="card empty-msg">Inicia sesión en <strong>Mi Perfil</strong> para explorar los directos populares en español.</div>
-      </div>
-    </section>
-
-    <!-- ===== VISTA 4: ACTIVIDAD (FAVORITOS E HISTORIAL) ===== -->
-    <section id="view-activity" class="view">
-      <div class="card section-header">
-        <h1>Actividad</h1>
-        <div class="section-actions">
-          <button id="refresh-activity-btn" class="circle-btn" aria-label="Actualizar favoritos en vivo">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-          </button>
-          <button id="clear-history-btn" class="pill-btn">Limpiar historial</button>
-        </div>
+      <div id="player-video-wrap" class="player-video-wrap">
+        <iframe id="player-iframe" src="about:blank" allow="autoplay; fullscreen" allowfullscreen playsinline></iframe>
       </div>
 
-      <div id="activity-list" class="scroll-list"></div>
-    </section>
-
-    <!-- ===== VISTA 5: MI PERFIL ===== -->
-    <section id="view-profile" class="view">
-      <div class="card section-header">
-        <h1>Mi Perfil</h1>
+      <div class="player-meta-bar">
+        <div id="player-live-info" class="player-stats">
+          <span class="live-dot"></span>
+          <span id="player-uptime">--:--</span>
+          <span class="stat-group">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="player-viewers">-</span>
+          </span>
+        </div>
+        <div class="player-bar-actions">
+          <button id="player-chat-mode-btn" class="chip-btn">IRC</button>
+          <button id="player-chat-toggle-btn" class="chip-btn">Ocultar</button>
+          <button id="player-open-twitch-btn" class="chip-btn">Twitch ↗</button>
+        </div>
       </div>
 
-      <div class="scroll-list">
-        <div class="card profile-card">
-          <div class="profile-top">
-            <img id="profile-avatar" class="profile-avatar" alt="Perfil" src="icon-192.png" decoding="async">
-            <div class="profile-meta">
-              <div id="profile-name" class="profile-name">Sin sesión</div>
-              <div id="profile-sub" class="profile-sub">Conecta tu cuenta de Twitch</div>
-            </div>
-          </div>
-          <button id="auth-btn" class="pill-btn primary full">Iniciar sesión con Twitch</button>
-          <div id="auth-msg" class="status-toast"></div>
-        </div>
+      <div class="chat-panel">
+        <iframe id="player-chat-iframe" src="about:blank"></iframe>
 
-        <div class="card profile-card">
-          <div>
-            <label for="client-id-input" class="field-label">Client ID de Twitch</label>
-            <input id="client-id-input" class="text-input" type="text" autocapitalize="none" autocomplete="off">
-          </div>
-          <div class="hint-text">Redirect URI actual:<br><span id="redirect-uri-text"></span></div>
-          <button id="save-client-btn" class="pill-btn full">Guardar Client ID</button>
-          <div id="config-msg" class="status-toast"></div>
-        </div>
-
-        <div class="card profile-card">
-          <div class="switch-row">
-            <div>
-              <div class="switch-title">Cargar chat automáticamente</div>
-              <div class="switch-desc">Desactívalo para ahorrar RAM y batería</div>
-            </div>
-            <button id="auto-chat-switch" class="switch-btn on" role="switch" aria-checked="true" aria-label="Cargar chat automáticamente"></button>
+        <div id="player-irc-wrap" class="irc-wrap">
+          <div id="player-irc-list" class="irc-list"></div>
+          <div class="irc-footer">
+            <span id="player-irc-status">Conectando al chat...</span>
+            <button id="player-irc-switch-official" class="chip-btn accent">Escribir (Oficial)</button>
           </div>
         </div>
 
-        <div class="card profile-card">
-          <div>
-            <div class="switch-title">Temporizador de apagado</div>
-            <div id="sleep-status" class="switch-desc">Detiene el directo y libera RAM al finalizar</div>
-          </div>
-          <div id="sleep-pills" class="sleep-pills" role="group" aria-label="Temporizador de apagado">
-            <button type="button" class="pill-btn primary" data-min="0">Off</button>
-            <button type="button" class="pill-btn" data-min="15">15 min</button>
-            <button type="button" class="pill-btn" data-min="30">30 min</button>
-            <button type="button" class="pill-btn" data-min="60">60 min</button>
-          </div>
-        </div>
-
-        <div class="card profile-card">
-          <div>
-            <div class="switch-title">Actualizar aplicación</div>
-            <div class="switch-desc">Recarga la app tras subir cambios sin perder tu sesión, Client ID ni favoritos</div>
-          </div>
-          <button id="reload-app-btn" class="pill-btn full">Recargar aplicación</button>
+        <div id="player-chat-off" class="chat-off-box">
+          <span>Chat pausado para liberar RAM y batería.</span>
+          <button id="player-load-chat-btn" class="pill-btn accent">Cargar chat</button>
         </div>
       </div>
     </section>
 
-    <!-- ===== BARRA INFERIOR FIJA ===== -->
-    <nav class="card bottom-nav" aria-label="Navegación principal">
-      <button class="nav-btn" data-tab="player">
-        <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
-        <span>Inicio</span>
+    <!-- ===== 5. AJUSTES (MENÚ PRINCIPAL) ===== -->
+    <section id="view-settings" class="view">
+      <div class="settings-topbar">
+        <button id="settings-back-btn" class="settings-back">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>Ajustes</span>
+        </button>
+        <button id="reload-app-btn" class="icon-btn" aria-label="Recargar aplicación">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+
+      <div class="settings-list">
+        <div class="settings-group-label">Cuenta</div>
+        <button id="settings-account-row" class="settings-row">
+          <div class="settings-row-left">
+            <img id="settings-account-avatar" class="account-avatar" alt="" src="icon-192.png">
+            <span id="settings-account-name" class="settings-row-title">Sin sesión</span>
+            <span id="settings-account-check" class="green-check" style="display:none;">✓</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+
+        <div id="settings-account-panel" class="account-panel">
+          <button id="settings-auth-btn" class="pill-btn accent">Iniciar sesión con Twitch</button>
+          <button id="settings-my-channel-btn" class="pill-btn" style="display:none;">Ir a mi canal</button>
+          <div>
+            <div class="settings-row-desc" style="margin-bottom:4px;">Client ID de Twitch</div>
+            <input id="settings-client-id-input" class="field-input" type="text" autocapitalize="none" autocomplete="off">
+          </div>
+          <div class="settings-row-desc" style="word-break:break-all;">Redirect URI: <span id="settings-redirect-uri"></span></div>
+          <button id="settings-save-client-btn" class="pill-btn">Guardar Client ID</button>
+          <div id="settings-config-msg" class="toast-inline" style="margin:0;"></div>
+          <div class="settings-row-desc" style="margin-top:4px;">Favoritos guardados:</div>
+          <div id="settings-favs-list" class="fav-chip-list"></div>
+        </div>
+
+        <div class="settings-group-label">Personalizar</div>
+        <button id="open-general-btn" class="settings-row">
+          <div class="settings-row-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+            <span class="settings-row-title">General</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+
+        <button id="open-video-btn" class="settings-row">
+          <div class="settings-row-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+            <span class="settings-row-title">Video</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+
+        <button id="open-chat-btn" class="settings-row">
+          <div class="settings-row-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="settings-row-title">Chat</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+
+        <div class="settings-group-label">Otros</div>
+        <button id="clear-cache-btn" class="settings-row">
+          <div class="settings-row-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span class="settings-row-title">Limpiar caché de imágenes</span>
+          </div>
+        </button>
+
+        <button id="reset-settings-btn" class="settings-row">
+          <div class="settings-row-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+            <span class="settings-row-title">Restablecer ajustes</span>
+          </div>
+        </button>
+
+        <div id="settings-toast" class="toast-inline"></div>
+
+        <div class="settings-footer">
+          Twitch Lite · Estilo Frosty (Web)<br>v1.0
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 5A. AJUSTES > GENERAL ===== -->
+    <section id="view-settings-general" class="view">
+      <div class="settings-topbar">
+        <button id="general-back-btn" class="settings-back">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>General</span>
+        </button>
+      </div>
+      <div class="settings-list">
+        <div class="settings-group-label">Tema</div>
+        <div id="theme-seg" class="seg-control">
+          <button class="seg-btn" data-val="system">Sistema</button>
+          <button class="seg-btn" data-val="light">Claro</button>
+          <button class="seg-btn active" data-val="dark">Oscuro</button>
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-row-title">Color de acento</span>
+          <div id="accent-picker" class="swatch-row">
+            <button class="swatch" data-color="#a970ff" style="background:#a970ff" aria-label="Morado"></button>
+            <button class="swatch" data-color="#3b82f6" style="background:#3b82f6" aria-label="Azul"></button>
+            <button class="swatch" data-color="#22c55e" style="background:#22c55e" aria-label="Verde"></button>
+            <button class="swatch" data-color="#ef4444" style="background:#ef4444" aria-label="Rojo"></button>
+            <button class="swatch" data-color="#f59e0b" style="background:#f59e0b" aria-label="Ámbar"></button>
+            <button class="swatch" data-color="#ec4899" style="background:#ec4899" aria-label="Rosa"></button>
+          </div>
+        </div>
+
+        <div class="settings-group-label">Tarjeta de stream</div>
+        <div class="settings-row">
+          <span class="settings-row-title">Tarjetas grandes</span>
+          <button id="set-large-cards" class="toggle-switch" role="switch" aria-label="Tarjetas grandes"></button>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-title">Mostrar miniaturas</span>
+          <button id="set-show-thumbs" class="toggle-switch on" role="switch" aria-label="Mostrar miniaturas"></button>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-title">Mostrar sección Offline</span>
+          <button id="set-show-offline" class="toggle-switch on" role="switch" aria-label="Mostrar sección Offline"></button>
+        </div>
+
+        <div class="settings-group-label">Top</div>
+        <div class="settings-row">
+          <div class="settings-row-text">
+            <div class="settings-row-title">Solo directos en español</div>
+            <div class="settings-row-desc">Si está desactivado, muestra los globales como en Frosty</div>
+          </div>
+          <button id="set-spanish-only" class="toggle-switch" role="switch" aria-label="Solo directos en español"></button>
+        </div>
+
+        <div class="settings-group-label">Enlaces</div>
+        <div class="settings-row">
+          <span class="settings-row-title">Abrir enlaces en navegador externo</span>
+          <button id="set-open-external" class="toggle-switch" role="switch" aria-label="Abrir enlaces en navegador externo"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 5B. AJUSTES > VIDEO ===== -->
+    <section id="view-settings-video" class="view">
+      <div class="settings-topbar">
+        <button id="video-back-btn" class="settings-back">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>Video</span>
+        </button>
+      </div>
+      <div class="settings-list">
+        <div class="settings-group-label">Reproductor</div>
+        <div class="settings-row">
+          <div class="settings-row-text">
+            <div class="settings-row-title">Mostrar reproductor de video</div>
+            <div class="settings-row-desc">Desactívalo para modo solo chat y mínimo consumo</div>
+          </div>
+          <button id="set-show-video" class="toggle-switch on" role="switch" aria-label="Mostrar reproductor"></button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-text">
+            <div class="settings-row-title">Iniciar silenciado</div>
+            <div class="settings-row-desc">Agrega muted=true al abrir el directo</div>
+          </div>
+          <button id="set-start-muted" class="toggle-switch" role="switch" aria-label="Iniciar silenciado"></button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-text">
+            <div class="settings-row-title">Reproductor nativo (PiP / calidad)</div>
+            <div class="settings-row-desc">Solo disponible en app nativa (Frosty). En la web, Twitch gestiona su reproductor iframe.</div>
+          </div>
+        </div>
+
+        <div class="settings-group-label">Encabezado y contador</div>
+        <div class="settings-row">
+          <span class="settings-row-title">Encabezado compacto (1 línea)</span>
+          <button id="set-compact-header" class="toggle-switch" role="switch" aria-label="Encabezado compacto"></button>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-title">Mostrar tiempo y espectadores</span>
+          <button id="set-show-stats" class="toggle-switch on" role="switch" aria-label="Mostrar tiempo y espectadores"></button>
+        </div>
+
+        <div class="settings-group-label">Temporizador de apagado</div>
+        <div id="sleep-seg" class="seg-control">
+          <button class="seg-btn active" data-min="0">Off</button>
+          <button class="seg-btn" data-min="15">15m</button>
+          <button class="seg-btn" data-min="30">30m</button>
+          <button class="seg-btn" data-min="60">60m</button>
+        </div>
+        <div id="sleep-status" class="settings-row-desc" style="padding:0 16px;">Detiene el video y el chat al finalizar.</div>
+      </div>
+    </section>
+
+    <!-- ===== 5C. AJUSTES > CHAT ===== -->
+    <section id="view-settings-chat" class="view">
+      <div class="settings-topbar">
+        <button id="chat-back-btn" class="settings-back">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>Chat</span>
+        </button>
+      </div>
+      <div class="settings-list">
+        <div class="settings-group-label">General</div>
+        <div class="settings-row">
+          <div class="settings-row-text">
+            <div class="settings-row-title">Cargar chat automáticamente</div>
+            <div class="settings-row-desc">Desactívalo para ahorrar RAM y batería</div>
+          </div>
+          <button id="set-auto-chat" class="toggle-switch on" role="switch" aria-label="Cargar chat automáticamente"></button>
+        </div>
+
+        <div class="settings-group-label">Motor del chat</div>
+        <div id="chat-mode-seg" class="seg-control">
+          <button class="seg-btn active" data-mode="irc">Ligero IRC (lectura)</button>
+          <button class="seg-btn" data-mode="official">Oficial Twitch (escribir)</button>
+        </div>
+        <div class="settings-row-desc" style="padding:0 16px 8px;">Las opciones de tamaño, divisores, timestamps, delay y filtros aplican al modo <strong>Ligero IRC</strong>.</div>
+
+        <div class="settings-row">
+          <div class="settings-row-text">
+            <div class="settings-row-title">Mantener pantalla encendida</div>
+            <div class="settings-row-desc">Usa Wake Lock del navegador mientras el reproductor esté abierto</div>
+          </div>
+          <button id="set-keep-screen" class="toggle-switch on" role="switch" aria-label="Mantener pantalla encendida"></button>
+        </div>
+
+        <div class="settings-group-label">Tamaño de mensajes (IRC)</div>
+        <div id="chat-preview-box" class="chat-preview-box"></div>
+        <div class="slider-block">
+          <div class="slider-head"><span>Tamaño de fuente</span><span id="val-font-size">13px</span></div>
+          <input id="set-font-size" type="range" min="11" max="18" step="1" value="13">
+        </div>
+        <div class="slider-block">
+          <div class="slider-head"><span>Espaciado de mensajes</span><span id="val-msg-spacing">6px</span></div>
+          <input id="set-msg-spacing" type="range" min="2" max="16" step="1" value="6">
+        </div>
+        <div class="slider-block">
+          <div class="slider-head"><span>Escala de emotes</span><span id="val-emote-scale">1.0x</span></div>
+          <input id="set-emote-scale" type="range" min="0.8" max="1.6" step="0.1" value="1">
+        </div>
+
+        <div class="settings-group-label">Apariencia y alertas (IRC)</div>
+        <div class="settings-row">
+          <span class="settings-row-title">Mostrar mensajes borrados</span>
+          <button id="set-show-deleted" class="toggle-switch" role="switch" aria-label="Mostrar mensajes borrados"></button>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-title">Mostrar divisores</span>
+          <button id="set-show-dividers" class="toggle-switch" role="switch" aria-label="Mostrar divisores"></button>
+        </div>
+        <div class="settings-row-desc" style="padding:4px 16px 6px;">Timestamps</div>
+        <div id="timestamps-seg" class="seg-control">
+          <button class="seg-btn active" data-val="off">No</button>
+          <button class="seg-btn" data-val="12h">12 h</button>
+          <button class="seg-btn" data-val="24h">24 h</button>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-title">Resaltar primeros mensajes</span>
+          <button id="set-highlight-first" class="toggle-switch on" role="switch" aria-label="Resaltar primeros mensajes"></button>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-title">Mostrar avisos (subs / raids)</span>
+          <button id="set-show-notices" class="toggle-switch on" role="switch" aria-label="Mostrar avisos"></button>
+        </div>
+
+        <div class="settings-group-label">Retraso (IRC)</div>
+        <div class="slider-block">
+          <div class="slider-head"><span>Chat delay</span><span id="val-chat-delay">0 s</span></div>
+          <input id="set-chat-delay" type="range" min="0" max="25" step="1" value="0">
+          <div class="settings-row-desc" style="margin-top:4px;">Ayuda a sincronizar el chat con el retraso del stream (10–15 s en iOS).</div>
+        </div>
+
+        <div class="settings-group-label">Filtros y emotes (IRC)</div>
+        <div style="padding:0 16px 8px;">
+          <div class="settings-row-desc" style="margin-bottom:6px;">Palabras silenciadas (separadas por coma)</div>
+          <input id="set-muted-keywords" class="field-input" type="text" placeholder="ej: spoiler, ban">
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-title">Coincidir palabras completas</span>
+          <button id="set-match-whole" class="toggle-switch on" role="switch" aria-label="Coincidir palabras completas"></button>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-title">Emotes de Twitch</span>
+          <button id="set-twitch-emotes" class="toggle-switch on" role="switch" aria-label="Emotes de Twitch"></button>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-title">Badges de Twitch</span>
+          <button id="set-twitch-badges" class="toggle-switch on" role="switch" aria-label="Badges de Twitch"></button>
+        </div>
+        <div class="settings-row-desc" style="padding:4px 16px 12px;">7TV, BTTV y FFZ no están incluidos en esta versión web ligera.</div>
+      </div>
+    </section>
+
+    <!-- ===== BARRA INFERIOR (3 ÍCONOS ESTILO FROSTY) ===== -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-btn active" data-tab="following" aria-label="Siguiendo">
+        <svg class="fill-on-active" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
       </button>
-      <button class="nav-btn active" data-tab="following">
-        <svg class="fill-active" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        <span>Siguiendo</span>
+      <button class="nav-btn" data-tab="top" aria-label="Top">
+        <svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
       </button>
-      <button class="nav-btn" data-tab="explore">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-        <span>Explorar</span>
-      </button>
-      <button class="nav-btn" data-tab="activity">
-        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        <span>Actividad</span>
-      </button>
-      <button class="nav-btn" data-tab="profile">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.8 18.2a6 6 0 0 1 10.4 0"/></svg>
-        <span>Mi Perfil</span>
+      <button class="nav-btn" data-tab="search" aria-label="Buscar">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       </button>
     </nav>
+
   </div>
 
   <script>
@@ -1067,85 +1560,139 @@
     const REDIRECT_URI = (window.location.origin + window.location.pathname).replace(/index\.html$/, '');
     const PARENT_HOST = window.location.hostname || 'localhost';
     const BLANK_URL = 'about:blank';
-    const FALLBACK_ART = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 58"><rect width="44" height="58" fill="#1f1f24"/><path d="M15 16h14v16l-5 5h-4l-4 4v-4h-1z" fill="none" stroke="#9146ff" stroke-width="2"/></svg>'
+    const MAX_IRC_MSGS = 120;
+    const FALLBACK_AVATAR = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#1b1b1e"/><circle cx="20" cy="15" r="7" fill="#636366"/><path d="M8 34a12 12 0 0 1 24 0" fill="#636366"/></svg>'
     );
 
+    const DEFAULT_SETTINGS = {
+      theme: 'dark',
+      accent: '#a970ff',
+      largeCards: false,
+      showThumbnails: true,
+      showOffline: true,
+      spanishOnly: false,
+      openExternal: false,
+      showVideo: true,
+      startMuted: false,
+      compactHeader: false,
+      showStats: true,
+      autoChat: true,
+      chatMode: 'irc',
+      keepScreenOn: true,
+      fontSize: 13,
+      msgSpacing: 6,
+      emoteScale: 1.0,
+      showDeleted: false,
+      showDividers: false,
+      timestamps: 'off',
+      highlightFirst: true,
+      showNotices: true,
+      chatDelay: 0,
+      mutedKeywords: '',
+      matchWhole: true,
+      twitchEmotes: true,
+      twitchBadges: true
+    };
+
+    let settings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(localStorage.getItem('tw_frosty_settings') || '{}'));
     let clientId = localStorage.getItem('tw_client_id') || DEFAULT_CLIENT_ID;
     let accessToken = localStorage.getItem('tw_token') || null;
-    let autoChat = localStorage.getItem('tw_auto_chat') !== 'false';
-    let gameCardCollapsed = localStorage.getItem('tw_game_collapsed') === 'true';
     let favorites = JSON.parse(localStorage.getItem('tw_favorites') || '[]');
-    let historyList = JSON.parse(localStorage.getItem('tw_history') || '[]');
-    let lastChannel = localStorage.getItem('tw_last_channel') || '';
+    let searchHistory = JSON.parse(localStorage.getItem('tw_search_history') || '[]');
 
     let currentUser = null;
     let currentChannel = null;
-    let currentStreamMeta = { viewers: null, startedAt: null };
-    let uptimeTimer = null;
-    let chatLoaded = false;
-    let previousTab = 'following';
-    let activeTab = 'following';
-    let exploreLoaded = false;
-    let checkingFavs = false;
+    let currentStreamMeta = { viewers: null, startedAt: null, title: '', game: '', avatar: FALLBACK_AVATAR, name: '' };
+    let activeView = 'following';
+    let lastMainTab = 'following';
+    let settingsReturnView = 'following';
+    let topSubTab = 'streams';
+    let topSelectedCat = null;
+    let topStreamsLoaded = false;
+    let topCatsLoaded = false;
+    let offlineCollapsed = true;
+    let chatVisible = true;
 
+    let uptimeTimer = null;
     let sleepTimer = null;
     let sleepEndsAt = null;
     let sleepMinutes = 0;
     let pausedBySleep = false;
+    let wakeLock = null;
 
-    const userDetailsCache = new Map();
-    const gameArtCache = new Map();
-    const liveFavoritesMap = new Map();
+    let ircSocket = null;
+    let delayTimers = [];
 
-    const navBtns = document.querySelectorAll('.nav-btn');
-    const views = {
-      player: document.getElementById('view-player'),
+    const userAvatarCache = new Map();
+    const systemDarkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const viewEls = {
       following: document.getElementById('view-following'),
-      explore: document.getElementById('view-explore'),
-      activity: document.getElementById('view-activity'),
-      profile: document.getElementById('view-profile')
+      top: document.getElementById('view-top'),
+      search: document.getElementById('view-search'),
+      player: document.getElementById('view-player'),
+      settings: document.getElementById('view-settings'),
+      'settings-general': document.getElementById('view-settings-general'),
+      'settings-video': document.getElementById('view-settings-video'),
+      'settings-chat': document.getElementById('view-settings-chat')
     };
 
-    const playerContent = document.getElementById('player-content');
-    const playerEmpty = document.getElementById('player-empty');
-    const resumeLastBtn = document.getElementById('resume-last-btn');
-    const backBtn = document.getElementById('back-btn');
-    const favBtn = document.getElementById('fav-btn');
-    const giftBtn = document.getElementById('gift-btn');
-    const subBtn = document.getElementById('sub-btn');
-    const activeName = document.getElementById('active-name');
-    const activeMeta = document.getElementById('active-meta');
-    const verifiedBadge = document.getElementById('verified-badge');
-    const playerIframe = document.getElementById('player-iframe');
-    const gameCard = document.getElementById('game-card');
-    const gameArt = document.getElementById('game-art');
-    const detailGame = document.getElementById('detail-game');
-    const detailTitle = document.getElementById('detail-title');
-    const openTwitchBtn = document.getElementById('open-twitch-btn');
-    const chatHeaderTitle = document.getElementById('chat-header-title');
-    const toggleChatBtn = document.getElementById('toggle-chat-btn');
-    const chatIframe = document.getElementById('chat-iframe');
-    const chatOffState = document.getElementById('chat-off-state');
-    const loadChatBtn = document.getElementById('load-chat-btn');
+    const bottomNav = document.getElementById('bottom-nav');
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const followingContent = document.getElementById('following-content');
+    const topContent = document.getElementById('top-content');
+    const topSubtabs = document.getElementById('top-subtabs');
+    const topCatBar = document.getElementById('top-cat-bar');
+    const topCatTitle = document.getElementById('top-cat-title');
+    const searchForm = document.getElementById('search-form');
+    const searchInput = document.getElementById('search-input');
+    const searchContent = document.getElementById('search-content');
 
-    const followingList = document.getElementById('following-list');
-    const exploreList = document.getElementById('explore-list');
-    const activityList = document.getElementById('activity-list');
-    const manualForm = document.getElementById('manual-form');
-    const manualInput = document.getElementById('manual-input');
-    const profileAvatar = document.getElementById('profile-avatar');
-    const profileName = document.getElementById('profile-name');
-    const profileSub = document.getElementById('profile-sub');
-    const authBtn = document.getElementById('auth-btn');
-    const authMsg = document.getElementById('auth-msg');
-    const clientIdInput = document.getElementById('client-id-input');
-    const redirectUriText = document.getElementById('redirect-uri-text');
-    const saveClientBtn = document.getElementById('save-client-btn');
-    const configMsg = document.getElementById('config-msg');
-    const autoChatSwitch = document.getElementById('auto-chat-switch');
+    const playerTopBar = document.getElementById('player-top-bar');
+    const playerAvatar = document.getElementById('player-avatar');
+    const playerName = document.getElementById('player-name');
+    const playerSub = document.getElementById('player-sub');
+    const playerFavBtn = document.getElementById('player-fav-btn');
+    const playerVideoWrap = document.getElementById('player-video-wrap');
+    const playerIframe = document.getElementById('player-iframe');
+    const playerLiveInfo = document.getElementById('player-live-info');
+    const playerUptime = document.getElementById('player-uptime');
+    const playerViewers = document.getElementById('player-viewers');
+    const playerChatModeBtn = document.getElementById('player-chat-mode-btn');
+    const playerChatToggleBtn = document.getElementById('player-chat-toggle-btn');
+    const playerChatIframe = document.getElementById('player-chat-iframe');
+    const playerIrcWrap = document.getElementById('player-irc-wrap');
+    const playerIrcList = document.getElementById('player-irc-list');
+    const playerIrcStatus = document.getElementById('player-irc-status');
+    const playerChatOff = document.getElementById('player-chat-off');
+
+    const settingsAccountAvatar = document.getElementById('settings-account-avatar');
+    const settingsAccountName = document.getElementById('settings-account-name');
+    const settingsAccountCheck = document.getElementById('settings-account-check');
+    const settingsAccountPanel = document.getElementById('settings-account-panel');
+    const settingsAuthBtn = document.getElementById('settings-auth-btn');
+    const settingsMyChannelBtn = document.getElementById('settings-my-channel-btn');
+    const settingsClientIdInput = document.getElementById('settings-client-id-input');
+    const settingsRedirectUri = document.getElementById('settings-redirect-uri');
+    const settingsConfigMsg = document.getElementById('settings-config-msg');
+    const settingsFavsList = document.getElementById('settings-favs-list');
+    const settingsToast = document.getElementById('settings-toast');
     const sleepStatus = document.getElementById('sleep-status');
-    const sleepBtns = document.querySelectorAll('#sleep-pills .pill-btn');
+    const chatPreviewBox = document.getElementById('chat-preview-box');
+
+    // ===== UTILIDADES =====
+    function saveSettings() {
+      localStorage.setItem('tw_frosty_settings', JSON.stringify(settings));
+    }
+
+    function saveFavs() {
+      localStorage.setItem('tw_favorites', JSON.stringify(favorites));
+    }
+
+    function saveSearchHistory() {
+      localStorage.setItem('tw_search_history', JSON.stringify(searchHistory));
+    }
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({
@@ -1154,198 +1701,167 @@
     }
 
     function formatViewers(n) {
-      if (n === null || n === undefined) return '';
+      if (n === null || n === undefined) return '-';
       return n >= 1000 ? (n / 1000).toFixed(1) + 'K' : String(n);
     }
 
     function formatUptime(iso) {
-      if (!iso) return '';
+      if (!iso) return '--:--';
       const diff = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
       const h = Math.floor(diff / 3600);
       const m = Math.floor((diff % 3600) / 60);
-      return `${h}:${String(m).padStart(2, '0')}`;
+      const s = diff % 60;
+      const p = x => String(x).padStart(2, '0');
+      return `${h}:${p(m)}:${p(s)}`;
     }
 
-    function showToast(el, text, isError) {
+    function showToast(el, text, isErr) {
       el.textContent = text;
-      el.classList.toggle('error', !!isError);
+      el.classList.toggle('error', !!isErr);
       el.classList.add('show');
-    }
-
-    function saveLocal() {
-      localStorage.setItem('tw_favorites', JSON.stringify(favorites));
-      localStorage.setItem('tw_history', JSON.stringify(historyList));
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
     function isIframeBlank(iframe) {
-      const src = iframe.getAttribute('src');
-      return !src || src === BLANK_URL;
+      const s = iframe.getAttribute('src');
+      return !s || s === BLANK_URL;
     }
 
-    function stopUptimeTimer() {
-      if (uptimeTimer) {
-        clearInterval(uptimeTimer);
-        uptimeTimer = null;
-      }
+    function isDarkActive() {
+      if (settings.theme === 'light') return false;
+      if (settings.theme === 'dark') return true;
+      return systemDarkMQ.matches;
     }
 
-    function startUptimeTimer() {
-      stopUptimeTimer();
-      if (!document.hidden && activeTab === 'player' && !pausedBySleep && currentStreamMeta.startedAt) {
-        updateMetaLine();
-        uptimeTimer = setInterval(updateMetaLine, 60000);
-      }
+    function applyThemeAndStyles() {
+      const dark = isDarkActive();
+      const root = document.documentElement;
+      root.setAttribute('data-theme', dark ? 'dark' : 'light');
+      root.style.setProperty('--accent', settings.accent);
+      root.style.setProperty('--chat-font-size', settings.fontSize + 'px');
+      root.style.setProperty('--chat-spacing', settings.msgSpacing + 'px');
+      root.style.setProperty('--chat-emote-scale', String(settings.emoteScale));
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', dark ? '#000000' : '#ffffff');
+
+      [followingContent, topContent, searchContent].forEach(el => {
+        el.classList.toggle('large-cards', !!settings.largeCards);
+        el.classList.toggle('no-thumbs', !settings.showThumbnails);
+      });
+
+      playerTopBar.classList.toggle('compact', !!settings.compactHeader);
+      playerVideoWrap.classList.toggle('hidden', !settings.showVideo);
+      playerLiveInfo.classList.toggle('hidden', !settings.showStats);
+      playerChatModeBtn.textContent = settings.chatMode === 'irc' ? 'IRC' : 'Oficial';
+      renderChatPreview();
     }
 
-    async function runRefresh(btn, task) {
+    systemDarkMQ.addEventListener('change', () => {
+      if (settings.theme === 'system') applyThemeAndStyles();
+    });
+
+    async function runRefresh(btn, fn) {
       if (!btn || btn.disabled) return;
       btn.disabled = true;
       btn.classList.add('spinning');
-      const started = Date.now();
+      const t0 = Date.now();
       try {
-        await task();
+        await fn();
       } finally {
-        const wait = Math.max(0, 500 - (Date.now() - started));
+        const wait = Math.max(0, 480 - (Date.now() - t0));
         if (wait) await new Promise(r => setTimeout(r, wait));
         btn.classList.remove('spinning');
         btn.disabled = false;
       }
     }
 
-    // ===== TEMPORIZADOR DE APAGADO =====
-    function renderSleepUI() {
-      sleepBtns.forEach(btn => {
-        btn.classList.toggle('primary', Number(btn.dataset.min) === sleepMinutes);
-      });
-      if (sleepEndsAt && sleepMinutes > 0) {
-        const end = new Date(sleepEndsAt);
-        const hh = String(end.getHours()).padStart(2, '0');
-        const mm = String(end.getMinutes()).padStart(2, '0');
-        sleepStatus.textContent = `Activo: se apagará a las ${hh}:${mm}`;
-      } else {
-        sleepStatus.textContent = 'Detiene el directo y libera RAM al finalizar';
-      }
-    }
-
-    function setSleepTimer(minutes) {
-      if (sleepTimer) {
-        clearTimeout(sleepTimer);
-        sleepTimer = null;
-      }
-      sleepMinutes = minutes;
-      if (minutes > 0) {
-        const ms = minutes * 60000;
-        sleepEndsAt = Date.now() + ms;
-        sleepTimer = setTimeout(triggerSleepShutdown, ms);
-      } else {
-        sleepEndsAt = null;
-      }
-      renderSleepUI();
-    }
-
-    function triggerSleepShutdown() {
-      if (sleepTimer) {
-        clearTimeout(sleepTimer);
-        sleepTimer = null;
-      }
-      sleepMinutes = 0;
-      sleepEndsAt = null;
-      pausedBySleep = true;
-      renderSleepUI();
-      unloadPlayerMedia();
-      setChatState(false);
-      if (currentChannel) {
-        activeMeta.textContent = 'Pausado por temporizador';
-      }
-    }
-
-    sleepBtns.forEach(btn => {
-      btn.addEventListener('click', () => setSleepTimer(Number(btn.dataset.min)));
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        stopUptimeTimer();
-      } else {
-        if (sleepEndsAt && Date.now() >= sleepEndsAt) {
-          triggerSleepShutdown();
-        } else {
-          startUptimeTimer();
+    // ===== WAKE LOCK =====
+    async function requestWakeLock() {
+      if (!settings.keepScreenOn || activeView !== 'player' || !('wakeLock' in navigator)) return;
+      try {
+        if (!wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
         }
+      } catch (_) {}
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
       }
-    });
+    }
 
     // ===== NAVEGACIÓN =====
-    function switchTab(tab) {
-      if (tab === activeTab && tab !== 'player') return;
-      if (activeTab !== 'player') previousTab = activeTab;
-
-      // Descargar video/chat al salir de Inicio para liberar RAM y batería
-      if (activeTab === 'player' && tab !== 'player') {
-        unloadPlayerMedia();
+    function showView(name) {
+      if (activeView === 'player' && name !== 'player' && !name.startsWith('settings')) {
+        unloadPlayer();
       }
-
-      activeTab = tab;
-      Object.entries(views).forEach(([key, el]) => {
-        el.classList.toggle('active', key === tab);
-      });
-      navBtns.forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
+      activeView = name;
+      Object.entries(viewEls).forEach(([k, el]) => {
+        el.classList.toggle('active', k === name);
       });
 
-      if (tab === 'player') {
-        if (!currentChannel) {
-          playerContent.style.display = 'none';
-          playerEmpty.style.display = 'flex';
-          if (lastChannel) {
-            resumeLastBtn.style.display = 'inline-block';
-            resumeLastBtn.textContent = `Reanudar ${lastChannel}`;
-          }
-        } else {
-          playerContent.style.display = 'flex';
-          playerEmpty.style.display = 'none';
-          if (!pausedBySleep) {
-            if (isIframeBlank(playerIframe)) {
-              playerIframe.src = `https://player.twitch.tv/?channel=${encodeURIComponent(currentChannel)}&parent=${encodeURIComponent(PARENT_HOST)}&autoplay=true&playsinline=true`;
-            }
-            if (autoChat && !chatLoaded) {
-              setChatState(true);
-            } else if (!autoChat && !chatLoaded) {
-              setChatState(false);
-            }
-            startUptimeTimer();
-          }
-        }
-      } else if (tab === 'explore' && accessToken && !exploreLoaded) {
-        loadExploreStreams();
-      } else if (tab === 'activity') {
-        renderActivity();
-        if (accessToken && favorites.length) {
-          loadFavoritesLiveStatus();
-        }
+      const isMain = name === 'following' || name === 'top' || name === 'search';
+      bottomNav.classList.toggle('hidden', !isMain);
+      if (isMain) {
+        lastMainTab = name;
+        navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
       }
-    }
 
-    function unloadPlayerMedia() {
-      playerIframe.src = BLANK_URL;
-      chatIframe.src = BLANK_URL;
-      chatLoaded = false;
-      stopUptimeTimer();
+      if (name === 'top' && accessToken) {
+        if (topSubTab === 'streams' && !topStreamsLoaded && !topSelectedCat) loadTopStreams();
+        if (topSubTab === 'categories' && !topCatsLoaded && !topSelectedCat) loadTopCategories();
+      } else if (name === 'top' && !accessToken) {
+        renderLoginPrompt(topContent, 'Inicia sesión desde el ícono de perfil para ver el Top en directo.');
+      } else if (name === 'search' && !searchInput.value.trim()) {
+        renderSearchHistory();
+      } else if (name === 'settings') {
+        renderSettingsFavs();
+      } else if (name === 'player') {
+        requestWakeLock();
+      }
     }
 
     navBtns.forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      btn.addEventListener('click', () => showView(btn.dataset.tab));
     });
 
-    backBtn.addEventListener('click', () => {
-      unloadPlayerMedia();
-      switchTab(previousTab === 'player' ? 'following' : previousTab);
+    document.querySelectorAll('.header-profile-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        settingsReturnView = lastMainTab;
+        showView('settings');
+      });
     });
 
-    document.getElementById('go-following-btn').addEventListener('click', () => switchTab('following'));
-    resumeLastBtn.addEventListener('click', () => {
-      if (lastChannel) openStream({ user_login: lastChannel, user_name: lastChannel });
+    document.getElementById('player-settings-btn').addEventListener('click', () => {
+      settingsReturnView = 'player';
+      showView('settings');
     });
+
+    document.getElementById('settings-back-btn').addEventListener('click', () => {
+      if (settingsReturnView === 'player') {
+        showView('player');
+        if (currentChannel && !pausedBySleep) {
+          applyPlayerChatMode();
+          if (settings.showVideo && isIframeBlank(playerIframe)) {
+            playerIframe.src = buildPlayerUrl(currentChannel);
+          }
+        }
+      } else {
+        showView(settingsReturnView || 'following');
+      }
+    });
+
+    document.getElementById('open-general-btn').addEventListener('click', () => showView('settings-general'));
+    document.getElementById('open-video-btn').addEventListener('click', () => showView('settings-video'));
+    document.getElementById('open-chat-btn').addEventListener('click', () => { renderChatPreview(); showView('settings-chat'); });
+    document.getElementById('general-back-btn').addEventListener('click', () => showView('settings'));
+    document.getElementById('video-back-btn').addEventListener('click', () => showView('settings'));
+    document.getElementById('chat-back-btn').addEventListener('click', () => showView('settings'));
 
     // ===== OAUTH =====
     function checkOAuthHash() {
@@ -1360,60 +1876,60 @@
           history.replaceState(null, '', window.location.pathname);
         }
       } else if (search.includes('error=')) {
-        const params = new URLSearchParams(search.substring(1));
-        showToast(authMsg, 'Error de acceso: ' + (params.get('error_description') || params.get('error')), true);
         history.replaceState(null, '', window.location.pathname);
+        showToast(settingsToast, 'No se completó el inicio de sesión.', true);
       }
     }
 
     function startLogin() {
       if (!clientId) {
-        switchTab('profile');
-        showToast(configMsg, 'Configura tu Client ID primero.', true);
+        showView('settings');
+        settingsAccountPanel.classList.add('show');
+        showToast(settingsConfigMsg, 'Ingresa tu Client ID primero.', true);
         return;
       }
       const scopes = encodeURIComponent('user:read:follows');
-      const authUrl = `https://id.twitch.tv/oauth2/authorize?response_type=token&client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&scope=${scopes}`;
-      window.location.href = authUrl;
+      window.location.href = `https://id.twitch.tv/oauth2/authorize?response_type=token&client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&scope=${scopes}`;
+    }
+
+    function updateHeaderAvatars(url) {
+      document.querySelectorAll('.header-profile-btn').forEach(btn => {
+        if (url) {
+          btn.innerHTML = `<img src="${escapeHtml(url)}" alt="Perfil">`;
+        } else {
+          btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>`;
+        }
+      });
     }
 
     function updateAuthUI() {
-      if (accessToken) {
-        authBtn.textContent = 'Cerrar sesión';
-        authBtn.classList.remove('primary');
-        if (currentUser) {
-          profileName.textContent = currentUser.display_name || currentUser.login;
-          profileSub.textContent = '@' + currentUser.login;
-          if (currentUser.profile_image_url) profileAvatar.src = currentUser.profile_image_url;
-        }
+      if (accessToken && currentUser) {
+        settingsAccountName.textContent = currentUser.login;
+        settingsAccountCheck.style.display = 'inline';
+        settingsAccountAvatar.src = currentUser.profile_image_url || 'icon-192.png';
+        settingsAuthBtn.textContent = 'Cerrar sesión';
+        settingsAuthBtn.classList.remove('accent');
+        settingsAuthBtn.classList.add('danger');
+        settingsMyChannelBtn.style.display = 'block';
+        updateHeaderAvatars(currentUser.profile_image_url || '');
+      } else if (accessToken) {
+        settingsAccountName.textContent = 'Conectado';
+        settingsAccountCheck.style.display = 'inline';
+        settingsAuthBtn.textContent = 'Cerrar sesión';
+        settingsAuthBtn.classList.remove('accent');
+        settingsAuthBtn.classList.add('danger');
+        settingsMyChannelBtn.style.display = 'none';
       } else {
-        authBtn.textContent = 'Iniciar sesión con Twitch';
-        authBtn.classList.add('primary');
-        profileName.textContent = 'Sin sesión';
-        profileSub.textContent = 'Conecta tu cuenta de Twitch';
-        profileAvatar.src = 'icon-192.png';
+        settingsAccountName.textContent = 'Sin sesión';
+        settingsAccountCheck.style.display = 'none';
+        settingsAccountAvatar.src = 'icon-192.png';
+        settingsAuthBtn.textContent = 'Iniciar sesión con Twitch';
+        settingsAuthBtn.classList.add('accent');
+        settingsAuthBtn.classList.remove('danger');
+        settingsMyChannelBtn.style.display = 'none';
+        updateHeaderAvatars('');
       }
     }
-
-    authBtn.addEventListener('click', () => {
-      if (accessToken) {
-        accessToken = null;
-        currentUser = null;
-        exploreLoaded = false;
-        userDetailsCache.clear();
-        gameArtCache.clear();
-        liveFavoritesMap.clear();
-        localStorage.removeItem('tw_token');
-        updateAuthUI();
-        followingList.innerHTML = `<div class="card empty-msg"><span>Sesión cerrada.</span><button class="pill-btn primary" onclick="startLogin()">Iniciar sesión</button></div>`;
-        exploreList.innerHTML = '<div class="card empty-msg">Inicia sesión en <strong>Mi Perfil</strong> para explorar los directos populares.</div>';
-        return;
-      }
-      startLogin();
-    });
-
-    const quickLoginBtn = document.getElementById('quick-login-btn');
-    if (quickLoginBtn) quickLoginBtn.addEventListener('click', startLogin);
 
     async function twitchGet(url) {
       const res = await fetch(url, {
@@ -1425,8 +1941,8 @@
       if (res.status === 401) {
         accessToken = null;
         currentUser = null;
-        exploreLoaded = false;
-        liveFavoritesMap.clear();
+        topStreamsLoaded = false;
+        topCatsLoaded = false;
         localStorage.removeItem('tw_token');
         updateAuthUI();
         throw new Error('Sesión expirada');
@@ -1435,254 +1951,453 @@
       return res.json();
     }
 
-    // ===== CARGA DE DATOS =====
-    async function loadUserAndFollowed() {
-      if (!accessToken) return;
-      followingList.innerHTML = '<div class="card empty-msg">Cargando canales en directo...</div>';
-      try {
-        if (!currentUser) {
-          const userData = await twitchGet('https://api.twitch.tv/helix/users');
-          currentUser = userData.data[0];
-          updateAuthUI();
-        }
-
-        const streamsData = await twitchGet(`https://api.twitch.tv/helix/streams/followed?user_id=${currentUser.id}&first=50`);
-        renderStreamList(followingList, streamsData.data || [], 'Ninguno de tus canales seguidos está en directo ahora.');
-      } catch (err) {
-        const msg = err.message === 'Sesión expirada'
-          ? 'Tu sesión expiró. Vuelve a iniciar sesión.'
-          : 'No se pudieron cargar los canales. Revisa tu conexión.';
-        followingList.innerHTML = `<div class="card empty-msg"><span>${escapeHtml(msg)}</span><button class="pill-btn primary" id="retry-login-btn">Iniciar sesión</button></div>`;
-        const btn = document.getElementById('retry-login-btn');
-        if (btn) btn.addEventListener('click', startLogin);
+    async function fetchAvatars(userIds) {
+      const missing = [...new Set(userIds.filter(id => id && !userAvatarCache.has(id)))];
+      for (let i = 0; i < missing.length; i += 100) {
+        const chunk = missing.slice(i, i + 100);
+        try {
+          const qs = chunk.map(id => 'id=' + encodeURIComponent(id)).join('&');
+          const data = await twitchGet(`https://api.twitch.tv/helix/users?${qs}`);
+          (data.data || []).forEach(u => {
+            if (u.id && u.profile_image_url) userAvatarCache.set(u.id, u.profile_image_url);
+          });
+        } catch (_) {}
       }
     }
 
-    async function loadExploreStreams() {
-      if (!accessToken) return;
-      exploreList.innerHTML = '<div class="card empty-msg">Cargando directos populares...</div>';
-      try {
-        let data = await twitchGet('https://api.twitch.tv/helix/streams?first=25&language=es');
-        let items = data.data || [];
-        if (!items.length) {
-          data = await twitchGet('https://api.twitch.tv/helix/streams?first=25');
-          items = data.data || [];
-        }
-        exploreLoaded = true;
-        renderStreamList(exploreList, items, 'No hay directos disponibles ahora mismo.');
-      } catch (err) {
-        exploreList.innerHTML = '<div class="card empty-msg">Error al cargar Explorar. Revisa tu conexión.</div>';
-      }
+    function renderLoginPrompt(container, msg) {
+      container.innerHTML = '';
+      const box = document.createElement('div');
+      box.className = 'empty-state';
+      box.innerHTML = `<span>${escapeHtml(msg)}</span>`;
+      const b = document.createElement('button');
+      b.className = 'pill-btn accent';
+      b.textContent = 'Iniciar sesión con Twitch';
+      b.addEventListener('click', startLogin);
+      box.appendChild(b);
+      container.appendChild(box);
     }
 
-    async function loadFavoritesLiveStatus() {
-      if (!accessToken || !favorites.length || checkingFavs) return;
-      checkingFavs = true;
-      try {
-        const query = favorites
-          .slice(0, 100)
-          .map(f => 'user_login=' + encodeURIComponent(f.login.toLowerCase()))
-          .join('&');
-        const data = await twitchGet(`https://api.twitch.tv/helix/streams?${query}`);
-        liveFavoritesMap.clear();
-        (data.data || []).forEach(s => {
-          liveFavoritesMap.set(s.user_login.toLowerCase(), s);
-        });
-        if (activeTab === 'activity') {
-          renderActivity();
-        }
-      } catch (_) {
-      } finally {
-        checkingFavs = false;
-      }
+    // ===== RENDER DE LISTAS =====
+    function createStreamRow(s) {
+      const row = document.createElement('button');
+      row.className = 'stream-row';
+      const thumb = (s.thumbnail_url || '').replace('{width}', '320').replace('{height}', '180');
+      const avatar = userAvatarCache.get(s.user_id) || FALLBACK_AVATAR;
+      const login = (s.user_login || '').toLowerCase();
+      const isFav = favorites.some(f => f.login === login);
+      const up = s.started_at ? formatUptime(s.started_at) : '';
+      const viewersTxt = s.viewer_count !== undefined ? `${formatViewers(s.viewer_count)} espectadores` : '';
+
+      row.innerHTML = `
+        <div class="stream-thumb-wrap">
+          <img src="${escapeHtml(thumb)}" alt="" loading="lazy" decoding="async">
+          ${up ? `<span class="uptime-pill">${escapeHtml(up)}</span>` : ''}
+        </div>
+        <div class="stream-meta">
+          <div class="stream-user-line">
+            <img class="mini-avatar" src="${escapeHtml(avatar)}" alt="" loading="lazy" decoding="async">
+            <span class="stream-name">${escapeHtml(s.user_name || login)}</span>
+            ${isFav ? '<span class="fav-star-dot">★</span>' : ''}
+          </div>
+          <div class="stream-title-line">${escapeHtml(s.title || '')}</div>
+          <div class="stream-sub-line">${escapeHtml(s.game_name || '')}</div>
+          ${viewersTxt ? `<div class="stream-sub-line">${escapeHtml(viewersTxt)}</div>` : ''}
+        </div>
+      `;
+      row.addEventListener('click', () => openStream(s));
+      return row;
     }
 
-    function renderStreamList(container, streams, emptyText) {
-      if (!streams.length) {
-        container.innerHTML = `<div class="card empty-msg">${escapeHtml(emptyText)}</div>`;
+    // ===== 1. SIGUIENDO (+ OFFLINE) =====
+    async function loadFollowing() {
+      if (!accessToken) {
+        renderLoginPrompt(followingContent, 'Inicia sesión para ver tus canales seguidos en directo y desconectados, o usa la pestaña Buscar para abrir cualquier canal.');
         return;
       }
-      const frag = document.createDocumentFragment();
-      streams.forEach(s => {
-        const item = document.createElement('div');
-        item.className = 'card stream-item';
-        const thumb = (s.thumbnail_url || '').replace('{width}', '320').replace('{height}', '180');
-        item.innerHTML = `
-          <img class="stream-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(s.user_name)}" loading="lazy" decoding="async">
-          <div class="stream-info">
-            <div class="stream-user-row">
-              <span class="live-dot"></span>
-              <span>${escapeHtml(s.user_name)}</span>
-              <span class="stream-viewers">${escapeHtml(formatViewers(s.viewer_count))}</span>
-            </div>
-            <div class="stream-item-title">${escapeHtml(s.title)}</div>
-            <div class="stream-item-game">${escapeHtml(s.game_name || '')}</div>
-          </div>
-        `;
-        item.addEventListener('click', () => openStream(s));
-        frag.appendChild(item);
+      followingContent.innerHTML = '<div class="empty-state">Cargando canales...</div>';
+      try {
+        if (!currentUser) {
+          const ud = await twitchGet('https://api.twitch.tv/helix/users');
+          currentUser = ud.data[0];
+          updateAuthUI();
+        }
+        const [liveRes, allRes] = await Promise.allSettled([
+          twitchGet(`https://api.twitch.tv/helix/streams/followed?user_id=${currentUser.id}&first=100`),
+          settings.showOffline
+            ? twitchGet(`https://api.twitch.tv/helix/channels/followed?user_id=${currentUser.id}&first=100`)
+            : Promise.resolve({ data: [] })
+        ]);
+
+        const live = liveRes.status === 'fulfilled' ? (liveRes.value.data || []) : [];
+        const allFollowed = allRes.status === 'fulfilled' ? (allRes.value.data || []) : [];
+        const liveSet = new Set(live.map(x => (x.user_login || '').toLowerCase()));
+        const offline = allFollowed.filter(c => !liveSet.has((c.broadcaster_login || '').toLowerCase()));
+
+        // Favoritos primero dentro de los directos
+        live.sort((a, b) => {
+          const af = favorites.some(f => f.login === (a.user_login || '').toLowerCase()) ? 1 : 0;
+          const bf = favorites.some(f => f.login === (b.user_login || '').toLowerCase()) ? 1 : 0;
+          return bf - af;
+        });
+
+        await fetchAvatars([...live.map(x => x.user_id), ...offline.map(c => c.broadcaster_id)]);
+
+        const frag = document.createDocumentFragment();
+        if (!live.length) {
+          const em = document.createElement('div');
+          em.className = 'empty-state';
+          em.style.padding = '22px 16px';
+          em.textContent = 'Ninguno de tus canales seguidos está en directo.';
+          frag.appendChild(em);
+        } else {
+          live.forEach(s => frag.appendChild(createStreamRow(s)));
+        }
+
+        if (settings.showOffline && offline.length) {
+          const hdr = document.createElement('button');
+          hdr.className = 'section-divider' + (offlineCollapsed ? ' collapsed' : '');
+          hdr.innerHTML = `<span>Offline (${offline.length})</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>`;
+          const listWrap = document.createElement('div');
+          listWrap.style.display = offlineCollapsed ? 'none' : 'block';
+          hdr.addEventListener('click', () => {
+            offlineCollapsed = !offlineCollapsed;
+            hdr.classList.toggle('collapsed', offlineCollapsed);
+            listWrap.style.display = offlineCollapsed ? 'none' : 'block';
+          });
+          offline.forEach(c => {
+            const row = document.createElement('button');
+            row.className = 'offline-row';
+            const av = userAvatarCache.get(c.broadcaster_id) || FALLBACK_AVATAR;
+            row.innerHTML = `
+              <img class="offline-avatar" src="${escapeHtml(av)}" alt="" loading="lazy" decoding="async">
+              <span class="offline-name">${escapeHtml(c.broadcaster_name || c.broadcaster_login)}</span>
+            `;
+            row.addEventListener('click', () => openStream({
+              user_id: c.broadcaster_id,
+              user_login: c.broadcaster_login,
+              user_name: c.broadcaster_name
+            }));
+            listWrap.appendChild(row);
+          });
+          frag.appendChild(hdr);
+          frag.appendChild(listWrap);
+        }
+
+        followingContent.innerHTML = '';
+        followingContent.appendChild(frag);
+      } catch (err) {
+        renderLoginPrompt(followingContent, err.message === 'Sesión expirada' ? 'Tu sesión expiró. Inicia sesión de nuevo.' : 'Error al cargar tus canales seguidos.');
+      }
+    }
+
+    // ===== 2. TOP (STREAMS / CATEGORÍAS) =====
+    async function loadTopStreams() {
+      if (!accessToken) {
+        renderLoginPrompt(topContent, 'Inicia sesión para ver el Top de directos.');
+        return;
+      }
+      topContent.innerHTML = '<div class="empty-state">Cargando Top streams...</div>';
+      try {
+        const lang = settings.spanishOnly ? '&language=es' : '';
+        const data = await twitchGet(`https://api.twitch.tv/helix/streams?first=30${lang}`);
+        const items = data.data || [];
+        await fetchAvatars(items.map(s => s.user_id));
+        const frag = document.createDocumentFragment();
+        if (!items.length) {
+          topContent.innerHTML = '<div class="empty-state">Sin resultados.</div>';
+          return;
+        }
+        items.forEach(s => frag.appendChild(createStreamRow(s)));
+        topContent.innerHTML = '';
+        topContent.appendChild(frag);
+        topStreamsLoaded = true;
+      } catch (_) {
+        topContent.innerHTML = '<div class="empty-state">Error al cargar Top streams.</div>';
+      }
+    }
+
+    async function loadTopCategories() {
+      if (!accessToken) {
+        renderLoginPrompt(topContent, 'Inicia sesión para ver las categorías.');
+        return;
+      }
+      topContent.innerHTML = '<div class="empty-state">Cargando categorías...</div>';
+      try {
+        const data = await twitchGet('https://api.twitch.tv/helix/games/top?first=30');
+        const items = data.data || [];
+        const frag = document.createDocumentFragment();
+        items.forEach(g => {
+          const row = document.createElement('button');
+          row.className = 'cat-row';
+          const art = (g.box_art_url || '').replace('{width}', '120').replace('{height}', '160');
+          row.innerHTML = `
+            <img class="cat-art" src="${escapeHtml(art)}" alt="" loading="lazy" decoding="async">
+            <span class="cat-name">${escapeHtml(g.name)}</span>
+          `;
+          row.addEventListener('click', () => openCategoryStreams(g));
+          frag.appendChild(row);
+        });
+        topContent.innerHTML = '';
+        topContent.appendChild(frag);
+        topCatsLoaded = true;
+      } catch (_) {
+        topContent.innerHTML = '<div class="empty-state">Error al cargar categorías.</div>';
+      }
+    }
+
+    async function openCategoryStreams(g) {
+      topSelectedCat = g;
+      topSubtabs.style.display = 'none';
+      topCatBar.classList.add('show');
+      topCatTitle.textContent = g.name;
+      topContent.innerHTML = '<div class="empty-state">Cargando directos...</div>';
+      try {
+        const lang = settings.spanishOnly ? '&language=es' : '';
+        const data = await twitchGet(`https://api.twitch.tv/helix/streams?game_id=${encodeURIComponent(g.id)}&first=30${lang}`);
+        const items = data.data || [];
+        await fetchAvatars(items.map(s => s.user_id));
+        const frag = document.createDocumentFragment();
+        if (!items.length) {
+          topContent.innerHTML = '<div class="empty-state">No hay directos en esta categoría ahora.</div>';
+          return;
+        }
+        items.forEach(s => frag.appendChild(createStreamRow(s)));
+        topContent.innerHTML = '';
+        topContent.appendChild(frag);
+      } catch (_) {
+        topContent.innerHTML = '<div class="empty-state">Error al cargar la categoría.</div>';
+      }
+    }
+
+    document.querySelectorAll('#top-subtabs .subtab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        topSubTab = btn.dataset.sub;
+        document.querySelectorAll('#top-subtabs .subtab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        if (topSubTab === 'streams') loadTopStreams();
+        else loadTopCategories();
       });
-      container.innerHTML = '';
-      container.appendChild(frag);
-    }
+    });
 
-    // ===== REPRODUCTOR =====
-    function renderGameCardState() {
-      gameCard.classList.toggle('collapsed', gameCardCollapsed);
-      gameCard.setAttribute('aria-expanded', String(!gameCardCollapsed));
-    }
+    document.getElementById('top-cat-back').addEventListener('click', () => {
+      topSelectedCat = null;
+      topCatBar.classList.remove('show');
+      topSubtabs.style.display = 'flex';
+      loadTopCategories();
+    });
 
-    function toggleGameCard() {
-      gameCardCollapsed = !gameCardCollapsed;
-      localStorage.setItem('tw_game_collapsed', String(gameCardCollapsed));
-      renderGameCardState();
-    }
-
-    gameCard.addEventListener('click', toggleGameCard);
-    gameCard.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        toggleGameCard();
+    // ===== 3. BUSCAR =====
+    function renderSearchHistory() {
+      const frag = document.createDocumentFragment();
+      const hdr = document.createElement('div');
+      hdr.className = 'section-divider';
+      hdr.innerHTML = '<span>Historial</span>';
+      if (searchHistory.length) {
+        const clr = document.createElement('button');
+        clr.className = 'text-action';
+        clr.textContent = 'Limpiar';
+        clr.addEventListener('click', () => {
+          searchHistory = [];
+          saveSearchHistory();
+          renderSearchHistory();
+        });
+        hdr.appendChild(clr);
       }
-    });
+      frag.appendChild(hdr);
 
-    openTwitchBtn.addEventListener('click', e => {
-      e.stopPropagation();
-      if (!currentChannel) return;
-      const ch = encodeURIComponent(currentChannel);
-      const appUrl = `twitch://stream/${ch}`;
-      const webUrl = `https://www.twitch.tv/${ch}`;
-      const start = Date.now();
-      let leftPage = false;
-
-      const cancel = () => { leftPage = true; };
-      document.addEventListener('visibilitychange', cancel, { once: true });
-      window.addEventListener('pagehide', cancel, { once: true });
-
-      window.location.href = appUrl;
-      setTimeout(() => {
-        document.removeEventListener('visibilitychange', cancel);
-        window.removeEventListener('pagehide', cancel);
-        if (!leftPage && !document.hidden && Date.now() - start < 2400) {
-          window.open(webUrl, '_blank', 'noopener,noreferrer');
-        }
-      }, 1500);
-    });
-
-    function updateMetaLine() {
-      const parts = [];
-      if (currentStreamMeta.viewers !== null && currentStreamMeta.viewers !== undefined) {
-        parts.push(`${formatViewers(currentStreamMeta.viewers)} espectadores`);
+      if (!searchHistory.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.style.padding = '20px 16px';
+        empty.textContent = 'Escribe un canal o categoría arriba.';
+        frag.appendChild(empty);
       } else {
-        parts.push('En directo');
+        searchHistory.forEach(term => {
+          const row = document.createElement('button');
+          row.className = 'history-row';
+          row.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${escapeHtml(term)}</span>`;
+          row.addEventListener('click', () => {
+            searchInput.value = term;
+            runSearch(term);
+          });
+          frag.appendChild(row);
+        });
       }
-      const up = formatUptime(currentStreamMeta.startedAt);
-      if (up) parts.push(up);
-      activeMeta.textContent = parts.join(' • ');
+      searchContent.innerHTML = '';
+      searchContent.appendChild(frag);
     }
 
-    function updateFavButton() {
+    async function runSearch(raw) {
+      const q = raw.trim();
+      if (!q) { renderSearchHistory(); return; }
+      searchHistory = [q, ...searchHistory.filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 15);
+      saveSearchHistory();
+
+      const frag = document.createDocumentFragment();
+      const cleanLogin = q.toLowerCase().replace(/^@/, '');
+      if (/^[a-z0-9_]{2,25}$/.test(cleanLogin)) {
+        const quick = document.createElement('button');
+        quick.className = 'history-row';
+        quick.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg><span>Ir directo al canal <strong>${escapeHtml(cleanLogin)}</strong></span>`;
+        quick.addEventListener('click', () => openStream({ user_login: cleanLogin, user_name: cleanLogin }));
+        frag.appendChild(quick);
+      }
+
+      if (!accessToken) {
+        const info = document.createElement('div');
+        info.className = 'empty-state';
+        info.textContent = 'Inicia sesión para buscar en el directorio completo de canales y categorías.';
+        frag.appendChild(info);
+        searchContent.innerHTML = '';
+        searchContent.appendChild(frag);
+        return;
+      }
+
+      searchContent.innerHTML = '<div class="empty-state">Buscando...</div>';
+      try {
+        const [chRes, catRes] = await Promise.allSettled([
+          twitchGet(`https://api.twitch.tv/helix/search/channels?query=${encodeURIComponent(q)}&first=15`),
+          twitchGet(`https://api.twitch.tv/helix/search/categories?query=${encodeURIComponent(q)}&first=8`)
+        ]);
+        const channels = chRes.status === 'fulfilled' ? (chRes.value.data || []) : [];
+        const cats = catRes.status === 'fulfilled' ? (catRes.value.data || []) : [];
+
+        if (channels.length) {
+          const h = document.createElement('div');
+          h.className = 'section-divider';
+          h.textContent = 'Canales';
+          frag.appendChild(h);
+          channels.forEach(c => {
+            const row = document.createElement('button');
+            row.className = 'offline-row';
+            const av = c.thumbnail_url || FALLBACK_AVATAR;
+            row.innerHTML = `
+              <img class="offline-avatar" style="opacity:${c.is_live ? 1 : 0.6}" src="${escapeHtml(av)}" alt="" loading="lazy" decoding="async">
+              <div class="stream-meta">
+                <div class="stream-user-line">
+                  <span class="stream-name" style="color:var(--text)">${escapeHtml(c.display_name || c.broadcaster_login)}</span>
+                  ${c.is_live ? '<span class="live-badge-txt">● LIVE</span>' : ''}
+                </div>
+                ${c.game_name ? `<div class="stream-sub-line">${escapeHtml(c.game_name)}</div>` : ''}
+              </div>
+            `;
+            row.addEventListener('click', () => openStream({
+              user_id: c.id,
+              user_login: c.broadcaster_login,
+              user_name: c.display_name,
+              game_name: c.game_name,
+              title: c.title
+            }));
+            frag.appendChild(row);
+          });
+        }
+
+        if (cats.length) {
+          const h = document.createElement('div');
+          h.className = 'section-divider';
+          h.textContent = 'Categorías';
+          frag.appendChild(h);
+          cats.forEach(g => {
+            const row = document.createElement('button');
+            row.className = 'cat-row';
+            const art = (g.box_art_url || '').replace('{width}', '120').replace('{height}', '160');
+            row.innerHTML = `
+              <img class="cat-art" src="${escapeHtml(art)}" alt="" loading="lazy" decoding="async">
+              <span class="cat-name">${escapeHtml(g.name)}</span>
+            `;
+            row.addEventListener('click', () => {
+              showView('top');
+              openCategoryStreams(g);
+            });
+            frag.appendChild(row);
+          });
+        }
+
+        searchContent.innerHTML = '';
+        searchContent.appendChild(frag);
+      } catch (_) {
+        searchContent.innerHTML = '<div class="empty-state">Error al buscar. Revisa tu conexión.</div>';
+      }
+    }
+
+    searchForm.addEventListener('submit', e => {
+      e.preventDefault();
+      runSearch(searchInput.value);
+    });
+
+    searchInput.addEventListener('input', () => {
+      if (!searchInput.value.trim()) renderSearchHistory();
+    });
+
+    // ===== 4. REPRODUCTOR =====
+    function buildPlayerUrl(login) {
+      const muteParam = settings.startMuted ? '&muted=true' : '';
+      return `https://player.twitch.tv/?channel=${encodeURIComponent(login)}&parent=${encodeURIComponent(PARENT_HOST)}&autoplay=true&playsinline=true${muteParam}`;
+    }
+
+    function updateFavBtn() {
       const isFav = favorites.some(f => f.login === currentChannel);
-      favBtn.classList.toggle('active-star', isFav);
-      favBtn.querySelector('svg').setAttribute('fill', isFav ? 'currentColor' : 'none');
+      playerFavBtn.classList.toggle('fav-on', isFav);
+      playerFavBtn.querySelector('svg').setAttribute('fill', isFav ? 'currentColor' : 'none');
     }
 
-    function setChatState(show) {
-      if (show && currentChannel) {
-        chatOffState.classList.remove('show');
-        chatIframe.style.display = 'block';
-        if (!chatLoaded || isIframeBlank(chatIframe)) {
-          chatIframe.src = `https://www.twitch.tv/embed/${encodeURIComponent(currentChannel)}/chat?darkpopout&parent=${encodeURIComponent(PARENT_HOST)}`;
-          chatLoaded = true;
-        }
-        toggleChatBtn.textContent = 'Ocultar';
-      } else {
-        chatIframe.src = BLANK_URL;
-        chatIframe.style.display = 'none';
-        chatLoaded = false;
-        chatOffState.classList.add('show');
-        toggleChatBtn.textContent = 'Mostrar';
+    function updateLiveStats() {
+      playerUptime.textContent = formatUptime(currentStreamMeta.startedAt);
+      playerViewers.textContent = formatViewers(currentStreamMeta.viewers);
+    }
+
+    function startUptimeTimer() {
+      stopUptimeTimer();
+      if (!document.hidden && activeView === 'player' && !pausedBySleep && currentStreamMeta.startedAt) {
+        updateLiveStats();
+        uptimeTimer = setInterval(updateLiveStats, 1000);
       }
     }
 
-    async function enrichStreamDetails(login, gameId) {
-      if (!login) return;
-
-      const cachedUser = userDetailsCache.get(login);
-      if (cachedUser) {
-        if (currentChannel === login) {
-          verifiedBadge.classList.toggle('show', cachedUser.isPartner);
-          if (cachedUser.displayName) activeName.textContent = cachedUser.displayName;
-        }
-      } else if (accessToken) {
-        try {
-          const uData = await twitchGet(`https://api.twitch.tv/helix/users?login=${encodeURIComponent(login)}`);
-          const u = uData.data && uData.data[0];
-          if (u) {
-            const entry = {
-              displayName: u.display_name || login,
-              isPartner: u.broadcaster_type === 'partner'
-            };
-            userDetailsCache.set(login, entry);
-            if (currentChannel === login) {
-              verifiedBadge.classList.toggle('show', entry.isPartner);
-              activeName.textContent = entry.displayName;
-            }
-          }
-        } catch (_) {}
-      }
-
-      if (!gameId) return;
-      const cachedArt = gameArtCache.get(gameId);
-      if (cachedArt) {
-        if (currentChannel === login) gameArt.src = cachedArt;
-      } else if (accessToken) {
-        try {
-          const gData = await twitchGet(`https://api.twitch.tv/helix/games?id=${encodeURIComponent(gameId)}`);
-          const g = gData.data && gData.data[0];
-          if (g && g.box_art_url) {
-            const url = g.box_art_url.replace('{width}', '144').replace('{height}', '192');
-            gameArtCache.set(gameId, url);
-            if (currentChannel === login) gameArt.src = url;
-          }
-        } catch (_) {}
+    function stopUptimeTimer() {
+      if (uptimeTimer) {
+        clearInterval(uptimeTimer);
+        uptimeTimer = null;
       }
     }
 
-    async function reloadCurrentStream() {
-      const channel = currentChannel;
-      if (!channel) return;
-      pausedBySleep = false;
+    function unloadPlayer() {
       playerIframe.src = BLANK_URL;
-      await new Promise(r => setTimeout(r, 120));
-      if (currentChannel !== channel || activeTab !== 'player') return;
-      playerIframe.src = `https://player.twitch.tv/?channel=${encodeURIComponent(channel)}&parent=${encodeURIComponent(PARENT_HOST)}&autoplay=true&playsinline=true`;
-      if (autoChat && !chatLoaded) {
-        setChatState(true);
+      playerChatIframe.src = BLANK_URL;
+      disconnectIRC();
+      stopUptimeTimer();
+      releaseWakeLock();
+    }
+
+    function applyPlayerChatMode() {
+      playerChatModeBtn.textContent = settings.chatMode === 'irc' ? 'IRC' : 'Oficial';
+      if (!chatVisible || !currentChannel || pausedBySleep) {
+        playerChatIframe.style.display = 'none';
+        playerChatIframe.src = BLANK_URL;
+        playerIrcWrap.classList.remove('show');
+        disconnectIRC();
+        playerChatOff.classList.add('show');
+        playerChatToggleBtn.textContent = 'Chat';
+        return;
       }
 
-      if (accessToken) {
-        try {
-          const sData = await twitchGet(`https://api.twitch.tv/helix/streams?user_login=${encodeURIComponent(channel)}`);
-          if (currentChannel !== channel) return;
-          const s = sData.data && sData.data[0];
-          if (s) {
-            currentStreamMeta = {
-              viewers: s.viewer_count !== undefined ? s.viewer_count : null,
-              startedAt: s.started_at || null
-            };
-            startUptimeTimer();
-            detailGame.textContent = s.game_name || 'Twitch';
-            detailTitle.textContent = s.title || `Viendo el canal de ${activeName.textContent}`;
-            enrichStreamDetails(channel, s.game_id);
-          } else {
-            currentStreamMeta = { viewers: null, startedAt: null };
-            stopUptimeTimer();
-            activeMeta.textContent = 'Desconectado';
-          }
-        } catch (_) {}
+      playerChatOff.classList.remove('show');
+      playerChatToggleBtn.textContent = 'Ocultar';
+
+      if (settings.chatMode === 'irc') {
+        playerChatIframe.style.display = 'none';
+        playerChatIframe.src = BLANK_URL;
+        playerIrcWrap.classList.add('show');
+        connectIRC(currentChannel);
       } else {
-        updateMetaLine();
+        disconnectIRC();
+        playerIrcWrap.classList.remove('show');
+        playerChatIframe.style.display = 'block';
+        const darkFlag = isDarkActive() ? 'darkpopout&' : '';
+        const target = `https://www.twitch.tv/embed/${encodeURIComponent(currentChannel)}/chat?${darkFlag}parent=${encodeURIComponent(PARENT_HOST)}`;
+        if (playerChatIframe.getAttribute('src') !== target) {
+          playerChatIframe.src = target;
+        }
       }
     }
 
@@ -1691,213 +2406,702 @@
       if (!login) return;
       pausedBySleep = false;
       currentChannel = login;
-      lastChannel = login;
-      localStorage.setItem('tw_last_channel', login);
+      chatVisible = !!settings.autoChat;
 
-      const displayName = s.user_name || login;
-      activeName.textContent = displayName;
-      verifiedBadge.classList.remove('show');
+      const avatar = (s.user_id && userAvatarCache.get(s.user_id)) || FALLBACK_AVATAR;
       currentStreamMeta = {
+        name: s.user_name || login,
+        title: s.title || '',
+        game: s.game_name || '',
         viewers: s.viewer_count !== undefined ? s.viewer_count : null,
-        startedAt: s.started_at || null
+        startedAt: s.started_at || null,
+        avatar
       };
-      updateMetaLine();
 
-      detailGame.textContent = s.game_name || 'Twitch';
-      detailTitle.textContent = s.title || `Viendo el canal de ${displayName}`;
-      gameArt.src = FALLBACK_ART;
-      chatHeaderTitle.textContent = `Sala de chat de ${login}`;
-      updateFavButton();
+      playerAvatar.src = avatar;
+      playerName.textContent = currentStreamMeta.name;
+      playerSub.textContent = [currentStreamMeta.title, currentStreamMeta.game].filter(Boolean).join(' · ') || `twitch.tv/${login}`;
+      updateFavBtn();
+      updateLiveStats();
 
-      playerIframe.src = `https://player.twitch.tv/?channel=${encodeURIComponent(login)}&parent=${encodeURIComponent(PARENT_HOST)}&autoplay=true&playsinline=true`;
-      chatLoaded = false;
-      setChatState(autoChat);
+      if (settings.showVideo) {
+        playerIframe.src = buildPlayerUrl(login);
+      } else {
+        playerIframe.src = BLANK_URL;
+      }
 
-      // Guardar en historial reciente
-      historyList = [{ login, name: displayName, game: s.game_name || '' }, ...historyList.filter(h => h.login !== login)].slice(0, 15);
-      saveLocal();
-
-      playerContent.style.display = 'flex';
-      playerEmpty.style.display = 'none';
-      switchTab('player');
+      playerIrcList.innerHTML = '';
+      showView('player');
+      applyPlayerChatMode();
       startUptimeTimer();
-
-      enrichStreamDetails(login, s.game_id);
+      refreshCurrentStreamMeta(login);
     }
 
-    favBtn.addEventListener('click', () => {
+    async function refreshCurrentStreamMeta(login) {
+      if (!accessToken || !login) return;
+      try {
+        const [uRes, sRes] = await Promise.allSettled([
+          twitchGet(`https://api.twitch.tv/helix/users?login=${encodeURIComponent(login)}`),
+          twitchGet(`https://api.twitch.tv/helix/streams?user_login=${encodeURIComponent(login)}`)
+        ]);
+        if (currentChannel !== login) return;
+        if (uRes.status === 'fulfilled' && uRes.value.data && uRes.value.data[0]) {
+          const u = uRes.value.data[0];
+          if (u.profile_image_url) {
+            userAvatarCache.set(u.id, u.profile_image_url);
+            playerAvatar.src = u.profile_image_url;
+          }
+          if (u.display_name) playerName.textContent = u.display_name;
+        }
+        if (sRes.status === 'fulfilled') {
+          const st = sRes.value.data && sRes.value.data[0];
+          if (st) {
+            currentStreamMeta.viewers = st.viewer_count;
+            currentStreamMeta.startedAt = st.started_at;
+            currentStreamMeta.title = st.title || '';
+            currentStreamMeta.game = st.game_name || '';
+            playerSub.textContent = [st.title, st.game_name].filter(Boolean).join(' · ');
+            startUptimeTimer();
+          } else {
+            currentStreamMeta.viewers = null;
+            currentStreamMeta.startedAt = null;
+            stopUptimeTimer();
+            playerUptime.textContent = 'OFFLINE';
+            playerViewers.textContent = '-';
+          }
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById('player-back-btn').addEventListener('click', () => {
+      showView(lastMainTab || 'following');
+    });
+
+    playerFavBtn.addEventListener('click', () => {
       if (!currentChannel) return;
       const idx = favorites.findIndex(f => f.login === currentChannel);
-      if (idx >= 0) {
-        favorites.splice(idx, 1);
-        liveFavoritesMap.delete(currentChannel);
-      } else {
-        favorites.unshift({ login: currentChannel, name: activeName.textContent || currentChannel });
-      }
-      saveLocal();
-      updateFavButton();
+      if (idx >= 0) favorites.splice(idx, 1);
+      else favorites.unshift({ login: currentChannel, name: playerName.textContent || currentChannel });
+      saveFavs();
+      updateFavBtn();
     });
 
-    giftBtn.addEventListener('click', () => {
-      if (currentChannel) window.open(`https://www.twitch.tv/subs/${encodeURIComponent(currentChannel)}`, '_blank', 'noopener,noreferrer');
+    document.getElementById('player-reload-btn').addEventListener('click', function () {
+      if (!currentChannel) return;
+      runRefresh(this, async () => {
+        pausedBySleep = false;
+        if (settings.showVideo) {
+          playerIframe.src = BLANK_URL;
+          await new Promise(r => setTimeout(r, 120));
+          playerIframe.src = buildPlayerUrl(currentChannel);
+        }
+        if (chatVisible) applyPlayerChatMode();
+        await refreshCurrentStreamMeta(currentChannel);
+      });
     });
 
-    subBtn.addEventListener('click', () => {
-      if (currentChannel) window.open(`https://www.twitch.tv/subs/${encodeURIComponent(currentChannel)}`, '_blank', 'noopener,noreferrer');
+    playerChatModeBtn.addEventListener('click', () => {
+      settings.chatMode = settings.chatMode === 'irc' ? 'official' : 'irc';
+      saveSettings();
+      syncSettingsUI();
+      chatVisible = true;
+      applyPlayerChatMode();
     });
 
-    toggleChatBtn.addEventListener('click', () => setChatState(!chatLoaded));
-    loadChatBtn.addEventListener('click', () => setChatState(true));
-
-    manualForm.addEventListener('submit', e => {
-      e.preventDefault();
-      const ch = manualInput.value.trim().toLowerCase().replace(/^@/, '');
-      if (ch) {
-        manualInput.value = '';
-        openStream({ user_login: ch, user_name: ch });
-      }
+    playerChatToggleBtn.addEventListener('click', () => {
+      chatVisible = !chatVisible;
+      applyPlayerChatMode();
     });
 
-    // ===== ACTIVIDAD =====
-    function renderActivity() {
-      const frag = document.createDocumentFragment();
-
-      const favLabel = document.createElement('div');
-      favLabel.className = 'group-label';
-      favLabel.textContent = 'Favoritos guardados';
-      frag.appendChild(favLabel);
-
-      if (!favorites.length) {
-        const empty = document.createElement('div');
-        empty.className = 'card empty-msg';
-        empty.textContent = 'Toca la estrella ☆ dentro de cualquier canal para guardarlo aquí.';
-        frag.appendChild(empty);
-      } else {
-        const ordered = [...favorites].sort((a, b) => {
-          const aLive = liveFavoritesMap.has(a.login.toLowerCase()) ? 1 : 0;
-          const bLive = liveFavoritesMap.has(b.login.toLowerCase()) ? 1 : 0;
-          return bLive - aLive;
-        });
-
-        ordered.forEach(f => {
-          const live = liveFavoritesMap.get(f.login.toLowerCase());
-          const row = document.createElement('div');
-          row.className = 'card fav-item';
-          if (live) {
-            row.innerHTML = `
-              <div class="fav-main">
-                <div class="fav-title-row">
-                  <span class="live-dot"></span>
-                  <span class="fav-name">${escapeHtml(live.user_name || f.name)}</span>
-                  <span class="fav-viewers">${escapeHtml(formatViewers(live.viewer_count))}</span>
-                </div>
-                <div class="fav-sub live-game">${escapeHtml(live.game_name || 'En directo')}</div>
-              </div>
-              <span class="pill-btn primary">En vivo</span>
-            `;
-          } else {
-            row.innerHTML = `
-              <div class="fav-main">
-                <div class="fav-title-row">
-                  <span class="fav-name">${escapeHtml(f.name)}</span>
-                </div>
-                <div class="fav-sub">twitch.tv/${escapeHtml(f.login)}</div>
-              </div>
-              <span class="pill-btn">Ver</span>
-            `;
-          }
-          row.addEventListener('click', () => openStream(live || { user_login: f.login, user_name: f.name }));
-          frag.appendChild(row);
-        });
-      }
-
-      const histLabel = document.createElement('div');
-      histLabel.className = 'group-label';
-      histLabel.textContent = 'Vistos recientemente';
-      frag.appendChild(histLabel);
-
-      if (!historyList.length) {
-        const empty = document.createElement('div');
-        empty.className = 'card empty-msg';
-        empty.textContent = 'Aún no has abierto ningún canal.';
-        frag.appendChild(empty);
-      } else {
-        historyList.forEach(h => {
-          const row = document.createElement('div');
-          row.className = 'card fav-item';
-          row.innerHTML = `
-            <div class="fav-main">
-              <div class="fav-name">${escapeHtml(h.name)}</div>
-              <div class="fav-sub">${escapeHtml(h.game || 'twitch.tv/' + h.login)}</div>
-            </div>
-            <span class="pill-btn">Abrir</span>
-          `;
-          row.addEventListener('click', () => openStream({ user_login: h.login, user_name: h.name, game_name: h.game }));
-          frag.appendChild(row);
-        });
-      }
-
-      activityList.innerHTML = '';
-      activityList.appendChild(frag);
-    }
-
-    document.getElementById('clear-history-btn').addEventListener('click', () => {
-      historyList = [];
-      saveLocal();
-      renderActivity();
+    document.getElementById('player-load-chat-btn').addEventListener('click', () => {
+      chatVisible = true;
+      applyPlayerChatMode();
     });
 
-    // ===== CONFIGURACIÓN PERFIL =====
-    clientIdInput.value = clientId;
-    redirectUriText.textContent = REDIRECT_URI;
+    document.getElementById('player-irc-switch-official').addEventListener('click', () => {
+      settings.chatMode = 'official';
+      saveSettings();
+      syncSettingsUI();
+      chatVisible = true;
+      applyPlayerChatMode();
+    });
 
-    saveClientBtn.addEventListener('click', () => {
-      const val = clientIdInput.value.trim();
-      if (!val) {
-        showToast(configMsg, 'Ingresa un Client ID válido.', true);
+    document.getElementById('player-open-twitch-btn').addEventListener('click', () => {
+      if (!currentChannel) return;
+      const ch = encodeURIComponent(currentChannel);
+      const web = `https://www.twitch.tv/${ch}`;
+      if (settings.openExternal) {
+        window.open(web, '_blank', 'noopener,noreferrer');
         return;
       }
-      clientId = val;
-      localStorage.setItem('tw_client_id', val);
-      showToast(configMsg, 'Client ID guardado.', false);
+      const start = Date.now();
+      let left = false;
+      const cancel = () => { left = true; };
+      document.addEventListener('visibilitychange', cancel, { once: true });
+      window.addEventListener('pagehide', cancel, { once: true });
+      window.location.href = `twitch://stream/${ch}`;
+      setTimeout(() => {
+        document.removeEventListener('visibilitychange', cancel);
+        window.removeEventListener('pagehide', cancel);
+        if (!left && !document.hidden && Date.now() - start < 2400) {
+          window.open(web, '_blank', 'noopener,noreferrer');
+        }
+      }, 1500);
     });
 
-    function renderAutoChatSwitch() {
-      autoChatSwitch.classList.toggle('on', autoChat);
-      autoChatSwitch.setAttribute('aria-checked', String(autoChat));
+    // ===== MOTOR IRC LIGERO (SOLO LECTURA) =====
+    function clearDelayTimers() {
+      delayTimers.forEach(t => clearTimeout(t));
+      delayTimers = [];
     }
 
-    autoChatSwitch.addEventListener('click', () => {
-      autoChat = !autoChat;
-      localStorage.setItem('tw_auto_chat', String(autoChat));
-      renderAutoChatSwitch();
+    function disconnectIRC() {
+      clearDelayTimers();
+      if (ircSocket) {
+        const old = ircSocket;
+        ircSocket = null;
+        try { old.close(); } catch (_) {}
+      }
+    }
+
+    function parseIrcTags(raw) {
+      const tags = {};
+      if (!raw) return tags;
+      raw.split(';').forEach(pair => {
+        const eq = pair.indexOf('=');
+        if (eq > 0) {
+          tags[pair.slice(0, eq)] = pair.slice(eq + 1).replace(/\\s/g, ' ');
+        }
+      });
+      return tags;
+    }
+
+    function formatChatTime(ms) {
+      if (settings.timestamps === 'off') return '';
+      const d = new Date(ms ? Number(ms) : Date.now());
+      if (settings.timestamps === '12h') {
+        let h = d.getHours();
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${h}:${String(d.getMinutes()).padStart(2, '0')} ${ampm}`;
+      }
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function isMutedMessage(text) {
+      const raw = (settings.mutedKeywords || '').trim();
+      if (!raw) return false;
+      const words = raw.split(',').map(w => w.trim()).filter(Boolean);
+      const lower = text.toLowerCase();
+      return words.some(w => {
+        if (!settings.matchWhole) return lower.includes(w.toLowerCase());
+        const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`(^|[^\\p{L}\\p{N}_])${esc}($|[^\\p{L}\\p{N}_])`, 'iu').test(text);
+      });
+    }
+
+    function appendChatBodyWithEmotes(target, text, emotesTag) {
+      if (!settings.twitchEmotes || !emotesTag) {
+        target.appendChild(document.createTextNode(text));
+        return;
+      }
+      const ranges = [];
+      emotesTag.split('/').forEach(part => {
+        const [id, posList] = part.split(':');
+        if (!id || !posList || !/^[\w-]+$/.test(id)) return;
+        posList.split(',').forEach(r => {
+          const [startStr, endStr] = r.split('-');
+          const start = parseInt(startStr, 10);
+          const end = parseInt(endStr, 10);
+          if (!Number.isNaN(start) && !Number.isNaN(end) && end >= start) {
+            ranges.push({ start, end, id });
+          }
+        });
+      });
+      if (!ranges.length) {
+        target.appendChild(document.createTextNode(text));
+        return;
+      }
+      ranges.sort((a, b) => a.start - b.start);
+      const chars = Array.from(text);
+      let cursor = 0;
+      ranges.forEach(r => {
+        if (r.start < cursor) return;
+        if (r.start > cursor) {
+          target.appendChild(document.createTextNode(chars.slice(cursor, r.start).join('')));
+        }
+        const img = document.createElement('img');
+        img.className = 'chat-emote';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.alt = chars.slice(r.start, r.end + 1).join('');
+        img.src = `https://static-cdn.jtvnw.net/emoticons/v2/${encodeURIComponent(r.id)}/default/dark/1.0`;
+        target.appendChild(img);
+        cursor = r.end + 1;
+      });
+      if (cursor < chars.length) {
+        target.appendChild(document.createTextNode(chars.slice(cursor).join('')));
+      }
+    }
+
+    function appendChatNode(node) {
+      const nearBottom = playerIrcList.scrollHeight - playerIrcList.scrollTop - playerIrcList.clientHeight < 90;
+      playerIrcList.appendChild(node);
+      while (playerIrcList.children.length > MAX_IRC_MSGS) {
+        playerIrcList.removeChild(playerIrcList.firstChild);
+      }
+      if (nearBottom) {
+        playerIrcList.scrollTop = playerIrcList.scrollHeight;
+      }
+    }
+
+    function scheduleChatNode(node) {
+      const d = Number(settings.chatDelay) || 0;
+      if (d <= 0) {
+        appendChatNode(node);
+      } else {
+        const t = setTimeout(() => {
+          delayTimers = delayTimers.filter(x => x !== t);
+          appendChatNode(node);
+        }, d * 1000);
+        delayTimers.push(t);
+      }
+    }
+
+    function renderIrcPrivmsg(tags, user, text) {
+      if (isMutedMessage(text)) return;
+      const el = document.createElement('div');
+      el.className = 'chat-msg';
+      if (settings.showDividers) el.classList.add('divider');
+      if (settings.highlightFirst && tags['first-msg'] === '1') el.classList.add('first-msg');
+      if (tags.id) el.dataset.msgId = tags.id;
+      el.dataset.login = user.toLowerCase();
+
+      const ts = formatChatTime(tags['tmi-sent-ts']);
+      if (ts) {
+        const sp = document.createElement('span');
+        sp.className = 'chat-ts';
+        sp.textContent = ts;
+        el.appendChild(sp);
+      }
+
+      if (settings.twitchBadges && tags.badges) {
+        const bList = tags.badges.split(',');
+        bList.forEach(b => {
+          const kind = b.split('/')[0];
+          const map = { broadcaster: ['LIVE', 'broadcaster'], moderator: ['MOD', 'mod'], vip: ['VIP', 'vip'], subscriber: ['SUB', 'sub'] };
+          if (map[kind]) {
+            const sp = document.createElement('span');
+            sp.className = 'chat-badge ' + map[kind][1];
+            sp.textContent = map[kind][0];
+            el.appendChild(sp);
+          }
+        });
+      }
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'chat-user';
+      nameEl.style.color = tags.color || settings.accent;
+      nameEl.textContent = (tags['display-name'] || user) + ':';
+      el.appendChild(nameEl);
+
+      appendChatBodyWithEmotes(el, text, tags.emotes);
+      scheduleChatNode(el);
+    }
+
+    function connectIRC(channel) {
+      disconnectIRC();
+      const ch = channel.toLowerCase();
+      playerIrcStatus.textContent = `Conectando a #${ch}...`;
+      let ws;
+      try {
+        ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+      } catch (_) {
+        playerIrcStatus.textContent = 'No se pudo abrir WebSocket IRC.';
+        return;
+      }
+      ircSocket = ws;
+
+      ws.addEventListener('open', () => {
+        if (ircSocket !== ws) return;
+        const nick = 'justinfan' + (10000 + Math.floor(Math.random() * 89999));
+        ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');
+        ws.send('PASS SCHMOOPIIE');
+        ws.send(`NICK ${nick}`);
+        ws.send(`JOIN #${ch}`);
+        playerIrcStatus.textContent = `Solo lectura · #${ch}`;
+      });
+
+      ws.addEventListener('message', ev => {
+        if (ircSocket !== ws) return;
+        String(ev.data || '').split('\r\n').forEach(line => {
+          if (!line) return;
+          if (line.startsWith('PING')) {
+            ws.send('PONG :tmi.twitch.tv');
+            return;
+          }
+          let rest = line;
+          let tags = {};
+          if (rest.startsWith('@')) {
+            const sp = rest.indexOf(' ');
+            tags = parseIrcTags(rest.slice(1, sp));
+            rest = rest.slice(sp + 1);
+          }
+          const privIdx = rest.indexOf(' PRIVMSG #');
+          if (privIdx > 0) {
+            const prefix = rest.slice(1, rest.indexOf('!'));
+            const msgStart = rest.indexOf(' :', privIdx);
+            if (msgStart > 0) {
+              const txt = rest.slice(msgStart + 2).replace(/^\u0001ACTION\s|\u0001$/g, '');
+              renderIrcPrivmsg(tags, prefix, txt);
+            }
+            return;
+          }
+          if (rest.includes(' USERNOTICE #') && settings.showNotices && tags['system-msg']) {
+            const n = document.createElement('div');
+            n.className = 'chat-msg notice';
+            n.textContent = tags['system-msg'];
+            scheduleChatNode(n);
+            return;
+          }
+          if (rest.includes(' CLEARMSG #') && tags['target-msg-id']) {
+            const target = playerIrcList.querySelector(`[data-msg-id="${CSS.escape(tags['target-msg-id'])}"]`);
+            if (target) {
+              if (settings.showDeleted) target.classList.add('deleted');
+              else target.remove();
+            }
+            return;
+          }
+          if (rest.includes(' CLEARCHAT #')) {
+            const idx = rest.indexOf(' :');
+            if (idx > 0) {
+              const targetLogin = rest.slice(idx + 2).trim().toLowerCase();
+              playerIrcList.querySelectorAll(`[data-login="${CSS.escape(targetLogin)}"]`).forEach(el => {
+                if (settings.showDeleted) el.classList.add('deleted');
+                else el.remove();
+              });
+            }
+          }
+        });
+      });
+
+      ws.addEventListener('error', () => {
+        if (ircSocket === ws) playerIrcStatus.textContent = 'Error de chat IRC · Usa "Oficial"';
+      });
+      ws.addEventListener('close', () => {
+        if (ircSocket === ws) playerIrcStatus.textContent = 'Desconectado · Recarga o usa "Oficial"';
+      });
+    }
+
+    function renderChatPreview() {
+      const ts = formatChatTime(Date.now());
+      const cls = 'chat-msg' + (settings.showDividers ? ' divider' : '');
+      chatPreviewBox.innerHTML = `
+        <div class="${cls}">
+          ${ts ? `<span class="chat-ts">${escapeHtml(ts)}</span>` : ''}
+          ${settings.twitchBadges ? '<span class="chat-badge mod">MOD</span>' : ''}
+          <span class="chat-user" style="color:${escapeHtml(settings.accent)}">Carlos_PE:</span>Qué buen directo
+        </div>
+        <div class="${cls}${settings.highlightFirst ? ' first-msg' : ''}">
+          ${ts ? `<span class="chat-ts">${escapeHtml(ts)}</span>` : ''}
+          <span class="chat-user" style="color:#f59e0b">Mati99:</span>¡Hola! Primer mensaje por aquí
+        </div>
+      `;
+    }
+
+    // ===== TEMPORIZADOR DE APAGADO =====
+    function renderSleepUI() {
+      document.querySelectorAll('#sleep-seg .seg-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.min) === sleepMinutes);
+      });
+      if (sleepEndsAt && sleepMinutes > 0) {
+        const end = new Date(sleepEndsAt);
+        sleepStatus.textContent = `Activo: se apagará a las ${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`;
+      } else {
+        sleepStatus.textContent = 'Detiene el video y el chat al finalizar.';
+      }
+    }
+
+    function triggerSleep() {
+      if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; }
+      sleepMinutes = 0;
+      sleepEndsAt = null;
+      pausedBySleep = true;
+      renderSleepUI();
+      unloadPlayer();
+      applyPlayerChatMode();
+      playerUptime.textContent = 'PAUSADO';
+    }
+
+    document.querySelectorAll('#sleep-seg .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const min = Number(btn.dataset.min);
+        if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; }
+        sleepMinutes = min;
+        if (min > 0) {
+          sleepEndsAt = Date.now() + min * 60000;
+          sleepTimer = setTimeout(triggerSleep, min * 60000);
+        } else {
+          sleepEndsAt = null;
+        }
+        renderSleepUI();
+      });
     });
 
-    document.getElementById('refresh-player-btn').addEventListener('click', function () {
-      runRefresh(this, reloadCurrentStream);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopUptimeTimer();
+        releaseWakeLock();
+      } else {
+        if (sleepEndsAt && Date.now() >= sleepEndsAt) triggerSleep();
+        else {
+          startUptimeTimer();
+          requestWakeLock();
+        }
+      }
     });
-    document.getElementById('refresh-following-btn').addEventListener('click', function () {
-      runRefresh(this, loadUserAndFollowed);
+
+    // ===== 5. AJUSTES & SINCRONIZACIÓN =====
+    function bindSwitch(id, key, onChange) {
+      const el = document.getElementById(id);
+      el.addEventListener('click', () => {
+        settings[key] = !settings[key];
+        el.classList.toggle('on', settings[key]);
+        el.setAttribute('aria-checked', String(settings[key]));
+        saveSettings();
+        applyThemeAndStyles();
+        if (onChange) onChange(settings[key]);
+      });
+    }
+
+    function syncSettingsUI() {
+      const boolIds = {
+        'set-large-cards': 'largeCards',
+        'set-show-thumbs': 'showThumbnails',
+        'set-show-offline': 'showOffline',
+        'set-spanish-only': 'spanishOnly',
+        'set-open-external': 'openExternal',
+        'set-show-video': 'showVideo',
+        'set-start-muted': 'startMuted',
+        'set-compact-header': 'compactHeader',
+        'set-show-stats': 'showStats',
+        'set-auto-chat': 'autoChat',
+        'set-keep-screen': 'keepScreenOn',
+        'set-show-deleted': 'showDeleted',
+        'set-show-dividers': 'showDividers',
+        'set-highlight-first': 'highlightFirst',
+        'set-show-notices': 'showNotices',
+        'set-match-whole': 'matchWhole',
+        'set-twitch-emotes': 'twitchEmotes',
+        'set-twitch-badges': 'twitchBadges'
+      };
+      Object.entries(boolIds).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        el.classList.toggle('on', !!settings[key]);
+        el.setAttribute('aria-checked', String(!!settings[key]));
+      });
+
+      document.querySelectorAll('#theme-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === settings.theme));
+      document.querySelectorAll('#accent-picker .swatch').forEach(b => b.classList.toggle('active', b.dataset.color === settings.accent));
+      document.querySelectorAll('#chat-mode-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === settings.chatMode));
+      document.querySelectorAll('#timestamps-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === settings.timestamps));
+
+      document.getElementById('set-font-size').value = settings.fontSize;
+      document.getElementById('val-font-size').textContent = settings.fontSize + 'px';
+      document.getElementById('set-msg-spacing').value = settings.msgSpacing;
+      document.getElementById('val-msg-spacing').textContent = settings.msgSpacing + 'px';
+      document.getElementById('set-emote-scale').value = settings.emoteScale;
+      document.getElementById('val-emote-scale').textContent = Number(settings.emoteScale).toFixed(1) + 'x';
+      document.getElementById('set-chat-delay').value = settings.chatDelay;
+      document.getElementById('val-chat-delay').textContent = settings.chatDelay + ' s';
+      document.getElementById('set-muted-keywords').value = settings.mutedKeywords || '';
+    }
+
+    function renderSettingsFavs() {
+      settingsFavsList.innerHTML = '';
+      if (!favorites.length) {
+        settingsFavsList.innerHTML = '<div class="settings-row-desc">Ninguno todavía. Toca ☆ dentro de un canal.</div>';
+        return;
+      }
+      favorites.forEach(f => {
+        const row = document.createElement('div');
+        row.className = 'fav-mini-row';
+        const openBtn = document.createElement('button');
+        openBtn.style.cssText = 'color:var(--text);font-weight:600;text-align:left;flex:1;';
+        openBtn.textContent = f.name || f.login;
+        openBtn.addEventListener('click', () => openStream({ user_login: f.login, user_name: f.name }));
+        const del = document.createElement('button');
+        del.className = 'chip-btn';
+        del.textContent = 'Quitar';
+        del.addEventListener('click', () => {
+          favorites = favorites.filter(x => x.login !== f.login);
+          saveFavs();
+          renderSettingsFavs();
+        });
+        row.appendChild(openBtn);
+        row.appendChild(del);
+        settingsFavsList.appendChild(row);
+      });
+    }
+
+    bindSwitch('set-large-cards', 'largeCards');
+    bindSwitch('set-show-thumbs', 'showThumbnails');
+    bindSwitch('set-show-offline', 'showOffline', () => { if (accessToken) loadFollowing(); });
+    bindSwitch('set-spanish-only', 'spanishOnly', () => { topStreamsLoaded = false; });
+    bindSwitch('set-open-external', 'openExternal');
+    bindSwitch('set-show-video', 'showVideo', on => {
+      if (currentChannel && !pausedBySleep) {
+        playerIframe.src = on ? buildPlayerUrl(currentChannel) : BLANK_URL;
+      }
     });
-    document.getElementById('refresh-explore-btn').addEventListener('click', function () {
-      runRefresh(this, loadExploreStreams);
+    bindSwitch('set-start-muted', 'startMuted');
+    bindSwitch('set-compact-header', 'compactHeader');
+    bindSwitch('set-show-stats', 'showStats');
+    bindSwitch('set-auto-chat', 'autoChat');
+    bindSwitch('set-keep-screen', 'keepScreenOn', on => { if (on) requestWakeLock(); else releaseWakeLock(); });
+    bindSwitch('set-show-deleted', 'showDeleted');
+    bindSwitch('set-show-dividers', 'showDividers');
+    bindSwitch('set-highlight-first', 'highlightFirst');
+    bindSwitch('set-show-notices', 'showNotices');
+    bindSwitch('set-match-whole', 'matchWhole');
+    bindSwitch('set-twitch-emotes', 'twitchEmotes');
+    bindSwitch('set-twitch-badges', 'twitchBadges');
+
+    document.querySelectorAll('#theme-seg .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        settings.theme = btn.dataset.val;
+        saveSettings();
+        syncSettingsUI();
+        applyThemeAndStyles();
+      });
     });
-    document.getElementById('refresh-activity-btn').addEventListener('click', function () {
-      runRefresh(this, loadFavoritesLiveStatus);
+
+    document.querySelectorAll('#accent-picker .swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        settings.accent = btn.dataset.color;
+        saveSettings();
+        syncSettingsUI();
+        applyThemeAndStyles();
+      });
     });
-    document.getElementById('reload-app-btn').addEventListener('click', () => {
-      window.location.reload();
+
+    document.querySelectorAll('#chat-mode-seg .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        settings.chatMode = btn.dataset.mode;
+        saveSettings();
+        syncSettingsUI();
+        applyThemeAndStyles();
+      });
+    });
+
+    document.querySelectorAll('#timestamps-seg .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        settings.timestamps = btn.dataset.val;
+        saveSettings();
+        syncSettingsUI();
+        applyThemeAndStyles();
+      });
+    });
+
+    document.getElementById('set-font-size').addEventListener('input', e => {
+      settings.fontSize = Number(e.target.value);
+      document.getElementById('val-font-size').textContent = settings.fontSize + 'px';
+      saveSettings();
+      applyThemeAndStyles();
+    });
+
+    document.getElementById('set-msg-spacing').addEventListener('input', e => {
+      settings.msgSpacing = Number(e.target.value);
+      document.getElementById('val-msg-spacing').textContent = settings.msgSpacing + 'px';
+      saveSettings();
+      applyThemeAndStyles();
+    });
+
+    document.getElementById('set-emote-scale').addEventListener('input', e => {
+      settings.emoteScale = Number(e.target.value);
+      document.getElementById('val-emote-scale').textContent = settings.emoteScale.toFixed(1) + 'x';
+      saveSettings();
+      applyThemeAndStyles();
+    });
+
+    document.getElementById('set-chat-delay').addEventListener('input', e => {
+      settings.chatDelay = Number(e.target.value);
+      document.getElementById('val-chat-delay').textContent = settings.chatDelay + ' s';
+      saveSettings();
+    });
+
+    document.getElementById('set-muted-keywords').addEventListener('input', e => {
+      settings.mutedKeywords = e.target.value;
+      saveSettings();
+    });
+
+    document.getElementById('settings-account-row').addEventListener('click', () => {
+      settingsAccountPanel.classList.toggle('show');
+    });
+
+    settingsAuthBtn.addEventListener('click', () => {
+      if (accessToken) {
+        accessToken = null;
+        currentUser = null;
+        topStreamsLoaded = false;
+        topCatsLoaded = false;
+        localStorage.removeItem('tw_token');
+        updateAuthUI();
+        loadFollowing();
+        showToast(settingsToast, 'Sesión cerrada.');
+      } else {
+        startLogin();
+      }
+    });
+
+    settingsMyChannelBtn.addEventListener('click', () => {
+      if (currentUser && currentUser.login) {
+        openStream({ user_id: currentUser.id, user_login: currentUser.login, user_name: currentUser.display_name });
+      }
+    });
+
+    settingsClientIdInput.value = clientId;
+    settingsRedirectUri.textContent = REDIRECT_URI;
+
+    document.getElementById('settings-save-client-btn').addEventListener('click', () => {
+      const val = settingsClientIdInput.value.trim();
+      if (!val) { showToast(settingsConfigMsg, 'Ingresa un Client ID válido.', true); return; }
+      clientId = val;
+      localStorage.setItem('tw_client_id', val);
+      showToast(settingsConfigMsg, 'Client ID guardado.');
+    });
+
+    document.getElementById('clear-cache-btn').addEventListener('click', () => {
+      userAvatarCache.clear();
+      topStreamsLoaded = false;
+      topCatsLoaded = false;
+      showToast(settingsToast, 'Caché de imágenes y listas limpiada.');
+    });
+
+    document.getElementById('reset-settings-btn').addEventListener('click', () => {
+      settings = Object.assign({}, DEFAULT_SETTINGS);
+      saveSettings();
+      syncSettingsUI();
+      applyThemeAndStyles();
+      showToast(settingsToast, 'Ajustes restablecidos.');
+    });
+
+    document.getElementById('reload-app-btn').addEventListener('click', () => window.location.reload());
+    document.getElementById('refresh-following-btn').addEventListener('click', function () { runRefresh(this, loadFollowing); });
+    document.getElementById('refresh-top-btn').addEventListener('click', function () {
+      runRefresh(this, () => {
+        if (topSelectedCat) return openCategoryStreams(topSelectedCat);
+        return topSubTab === 'streams' ? loadTopStreams() : loadTopCategories();
+      });
     });
 
     // ===== ARRANQUE =====
-    renderGameCardState();
-    renderAutoChatSwitch();
+    syncSettingsUI();
+    applyThemeAndStyles();
     renderSleepUI();
     checkOAuthHash();
     updateAuthUI();
-    if (accessToken) {
-      loadUserAndFollowed();
-    }
+    loadFollowing();
   </script>
 </body>
 </html>
